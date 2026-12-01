@@ -1,18 +1,35 @@
 # @aomex-contrib/why-running
 
-SIGINT / SIGTERM 后若进程未退出，打印仍保持运行的 async handle（类型、asyncId、资源摘要）与调用栈。
+排查「按了 Ctrl+C / 发了 SIGTERM，进程却不退出」时用：延迟几秒后，把仍挂着的 async handle（类型、asyncId、资源摘要）和创建时的调用栈打到 stderr。
 
-## 安装
+---
+
+## 1. 安装
 
 ```bash
 pnpm add @aomex-contrib/why-running
 ```
 
-## 用法
+---
 
-### 代码里注册
+## 2. 选一种接入方式
 
-在进程入口尽早调用一次。`delay` 为收到 SIGINT / SIGTERM 后等待多少毫秒再 dump；应小于父进程强杀超时，避免输出被截断。`nodeModules` 为是否打印 `node_modules` 中的栈帧。
+二选一，**不要叠用**（重复调用无效，第二种不会再生效）。
+
+| 方式                          | 何时用                                 | 能否改 `delay` / `nodeModules` |
+| ----------------------------- | -------------------------------------- | ------------------------------ |
+| 代码里 `registerWhyRunning()` | 能改业务入口，或要自定义参数           | 能                             |
+| `--import …/register`         | 不想改业务代码；CLI 或父进程注入子进程 | 不能（固定默认值）             |
+
+默认：`delay: 3000`（收到信号后再等 3 秒才 dump）、`nodeModules: false`（栈里不打印 `node_modules`）。
+
+`delay` 应小于父进程 / 编排系统的强杀超时，否则 dump 还没打完进程就被杀掉。
+
+---
+
+## 3. 方式 A：代码里注册
+
+在**进程入口尽早**调用一次（在起服务器、开定时器之前）：
 
 ```ts
 import { registerWhyRunning } from '@aomex-contrib/why-running';
@@ -25,29 +42,67 @@ registerWhyRunning({
 });
 ```
 
-省略参数则使用默认值：
+省略参数则用默认值：
 
 ```ts
 registerWhyRunning();
 ```
 
-重复调用无效。
+---
 
-### 经 `--import` 注入（默认参数）
+## 4. 方式 B：`--import` 注入（默认参数）
 
-适合本地 `start.mjs` 用 `NODE_OPTIONS` 注入子进程，无需改业务入口：
+等价于入口里写了 `registerWhyRunning()`。业务文件不用改。
+
+### 4.1 命令行直接跑
 
 ```bash
 node --import @aomex-contrib/why-running/register src/web.ts
 ```
 
+### 4.2 父进程 `spawn` / `fork` 子进程
+
+本地常用 `start.mjs` 起子进程时：把 `--import` **追加**进子进程的 `NODE_OPTIONS`（保留原有值），再交给 `spawn` 的 `env`：
+
 ```js
-const childEnv = {
-  ...process.env,
-  NODE_OPTIONS: [process.env.NODE_OPTIONS, '--import @aomex-contrib/why-running/register']
-    .filter(Boolean)
-    .join(' '),
-};
+import { spawn } from 'node:child_process';
+
+const child = spawn(process.execPath, ['src/web.ts'], {
+  stdio: 'inherit',
+  env: {
+    ...process.env,
+    NODE_OPTIONS: [
+      process.env.NODE_OPTIONS,
+      '--import @aomex-contrib/why-running/register',
+    ]
+      .filter(Boolean)
+      .join(' '),
+  },
+});
 ```
 
-该入口等价于 `registerWhyRunning()`（`delay: 3000`）。需要自定义延迟时，请改用代码注册，不要叠用两种方式。
+要点：
+
+1. 改的是**子进程**的环境，不是当前 `start.mjs` 自己
+2. `.filter(Boolean).join(' ')`：原先没有 `NODE_OPTIONS` 时不会多出一个空段
+3. 需要自定义 `delay` 时改用方式 A，不要再叠 `--import`
+
+---
+
+## 5. 怎么验证生效
+
+1. 按上面任一方式启动进程
+2. 故意留一个未 `clear` 的 `setInterval`，或未 `close` 的 server
+3. 终端按 `Ctrl+C`（SIGINT），或对进程发 SIGTERM
+4. 等待约 `delay` 毫秒后，stderr 应出现类似：
+
+```text
+There are N handle(s) keeping the process running.
+
+# Timeout (asyncId=…)
+  timeout 1000ms
+  at …
+```
+
+没有输出、进程却立刻退出：说明已经没有 keep-alive 的 handle，本包无事可报。  
+有 handle 但没有任何 dump：多半是 `delay` 大于强杀超时，或接入方式没挂到真正跑业务的那个进程上。
