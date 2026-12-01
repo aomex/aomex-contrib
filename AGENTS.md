@@ -25,7 +25,7 @@
 
 ## 环境与工具（对齐主仓）
 
-- 运行时：`node >= 24.0.0`，包管理：`pnpm`
+- 运行时：`node >= 26.13.0`，包管理：`pnpm`
 - 提交信息：conventional commits（commitlint）
 - 格式化：Prettier；提交前 husky 会跑 `prettier --check` 与 `tsc`
 - 测试：vitest；构建：各包 `prepublishOnly`（tsdown）

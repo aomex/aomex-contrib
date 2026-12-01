@@ -16,12 +16,12 @@
     "release": "changeset publish"
   },
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.13.0"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^24.0.0",
+      "version": "^26.13.0",
       "onFail": "download"
     }
   },
@@ -31,7 +31,7 @@
     "@changesets/cli": "^2.29.8",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.0",
     "husky": "^9.1.7",
     "prettier": "^3.10.1",

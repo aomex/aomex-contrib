@@ -19,7 +19,7 @@ pnpm release            # 发布到 npm
 # 预览：pnpm add @aomex-contrib/<pkg>@next
 ```
 
-工具链与主仓对齐：Node >= 24、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。
+工具链与主仓对齐：Node >= 26.13.0、pnpm、Prettier、commitlint、husky、TypeScript、vitest、tsdown、Changesets。
 
 ## OAuth2 / OIDC 厂商包
 

@@ -23,7 +23,7 @@
 
 `install:browser:deps` 还会走 apt 安装系统库，需要 root，只在 Docker 镜像构建时执行。
 
-本包运行时要求 **Node >= 24**。`playwright` 版本必须和项目依赖一致，否则找不到浏览器可执行文件。
+本包运行时要求 **Node >= 26.13.0**。`playwright` 版本必须和项目依赖一致，否则找不到浏览器可执行文件。
 
 ### 本地
 
@@ -33,12 +33,12 @@ pnpm add @aomex-contrib/playwright playwright
 
 ### Docker：官方 Node 镜像
 
-生产 / CI 用 Docker Hub 官方 [`node`](https://hub.docker.com/_/node) 镜像（`node:24`），在**镜像构建**时安装 Chromium 和系统库。Playwright 文档也支持这种做法（见 [Build your own image](https://playwright.dev/docs/docker#build-your-own-image)）。
+生产 / CI 用 Docker Hub 官方 [`node`](https://hub.docker.com/_/node) 镜像（`node:26`），在**镜像构建**时安装 Chromium 和系统库。Playwright 文档也支持这种做法（见 [Build your own image](https://playwright.dev/docs/docker#build-your-own-image)）。
 
 镜像里的 `pnpm install` 会跑 `postinstall`，只下载浏览器。系统库用 `pnpm install:browser:deps` 补上。
 
 ```dockerfile
-FROM node:24
+FROM node:26
 
 WORKDIR /app
 
@@ -49,7 +49,7 @@ CMD ["node", "dist/index.js"]
 
 要点：
 
-- 基础镜像用官方默认 tag `node:24`（当前是 Debian）；Alpine / musl **不支持** Playwright 的 Firefox/WebKit 构建，本包默认 Chromium 也请避开 Alpine
+- 基础镜像用官方默认 tag `node:26`（当前是 Debian）；Alpine / musl **不支持** Playwright 的 Firefox/WebKit 构建，本包默认 Chromium 也请避开 Alpine
 - 镜像内以 `root` 跑时 Chromium sandbox 常被关掉；爬不受信站点时建议另建非 root 用户，并参考 Playwright 的 [seccomp](https://playwright.dev/docs/docker) 说明
 - 也可用 Microsoft 预装镜像 `mcr.microsoft.com/playwright:v<与依赖相同的版本>-jammy`（或 `-noble`），但仍需自行安装 `playwright` npm 包，且 tag 版本必须对齐
 
@@ -72,7 +72,7 @@ services:
 默认 `headless: true` 即可。若必须有头模式，在 **Linux 无 `DISPLAY`** 时本会自动拉起 `Xvfb :99`，但镜像里要先有 `Xvfb` 命令：
 
 ```dockerfile
-FROM node:24
+FROM node:26
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends xvfb \
