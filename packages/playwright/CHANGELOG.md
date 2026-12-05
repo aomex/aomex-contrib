@@ -1,5 +1,11 @@
 # @aomex-contrib/playwright
 
+## 0.3.1
+
+### Patch Changes
+
+- [`aec988b`](https://github.com/aomex/aomex-contrib/commit/aec988bbfce31bf8ea76707c6abdc0b9c111f50f) Thanks [@geekact](https://github.com/geekact)! - 修复未启用 recaptcha 时，`withPage` 回调里的 `page` 被收成 `never`，导致 `page.goto` 等普通方法无法使用
+
 ## 0.3.0
 
 ### Minor Changes
