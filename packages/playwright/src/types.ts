@@ -7,20 +7,25 @@ import type { RecaptchaPluginPageAdditions } from 'puppeteer-extra-plugin-recapt
 /** `puppeteer-extra-plugin-recaptcha` 配置（传给 `RecaptchaPlugin(...)`） */
 export type RecaptchaOptions = NonNullable<Parameters<typeof RecaptchaPlugin>[0]>;
 
+type RecaptchaMethodName = keyof RecaptchaPluginPageAdditions;
+
 /**
- * 未启用 recaptcha 时抹掉插件 ambient 扩到 `Page` 上的方法。
- * （`import` 该插件会全局扩展 `playwright-core.Page`）
+ * 未启用 recaptcha 时禁用人机方法。
+ * 插件会把这些方法 ambient 扩成 `Page` 上的必有函数。
+ * 不能写成 `Page & { findRecaptchas: never }`：必有函数和 `never` 冲突后，
+ * 交叉类型会被收成 `never`，`goto` 等普通方法一起消失。
+ * 先 `Omit` 掉原方法，再声明为 `never`。
  */
-type WithoutRecaptchaMethods = {
-  [K in keyof RecaptchaPluginPageAdditions]?: never;
+type PageWithoutRecaptcha = Omit<Page, RecaptchaMethodName> & {
+  [K in RecaptchaMethodName]: never;
 };
 
 /**
  * `withPage` 回调中的 Page。
- * `true`：沿用插件 ambient 扩展；`false`：对应方法为 `never`，不可调用。
+ * `true`：沿用插件 ambient 扩展；`false`：人机方法为 `never`，不可调用。
  */
 export type PlaywrightPage<HasRecaptcha extends boolean = false> =
-  HasRecaptcha extends true ? Page : Page & WithoutRecaptchaMethods;
+  HasRecaptcha extends true ? Page : PageWithoutRecaptcha;
 
 /** `getStats()` 返回值 */
 export type PlaywrightServiceStats = {
