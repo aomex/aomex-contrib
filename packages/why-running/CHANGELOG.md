@@ -1,5 +1,11 @@
 # @aomex-contrib/why-running
 
+## 0.2.0
+
+### Minor Changes
+
+- [`68022e8`](https://github.com/aomex/aomex-contrib/commit/68022e86b1a3014afca42a42c00b1ee74e5b7592) Thanks [@geekact](https://github.com/geekact)! - 支持通过环境变量 `WHY_RUNNING_DELAY` 设置 dump 延迟；默认 delay 调整为 5000ms
+
 ## 0.1.0
 
 ### Minor Changes

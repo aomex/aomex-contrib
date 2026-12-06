@@ -1,6 +1,6 @@
 {
   "name": "@aomex-contrib/why-running",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SIGINT / SIGTERM 后若进程未退出，打印仍保持运行的 async handle 与调用栈",
   "repository": "git@github.com:aomex/aomex-contrib.git",
   "homepage": "https://aomex.js.org",
