@@ -1,6 +1,6 @@
 {
   "name": "@aomex-contrib/why-running",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "关停后进程未退出时，打印残留 async handle 与调用栈",
   "repository": "git@github.com:aomex/aomex-contrib.git",
   "homepage": "https://aomex.js.org",

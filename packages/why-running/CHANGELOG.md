@@ -1,5 +1,11 @@
 # @aomex-contrib/why-running
 
+## 0.3.0
+
+### Minor Changes
+
+- [`74f7bd9`](https://github.com/aomex/aomex-contrib/commit/74f7bd9225fb7de42287dfcf1e7a0a185edc2b3a) Thanks [@geekact](https://github.com/geekact)! - 关停触发源增加进程事件 `aomex:exit`（如 `ConsoleApp.exit()` 收尾后）
+
 ## 0.2.0
 
 ### Minor Changes
