@@ -9,7 +9,7 @@ import { i18n } from '../src/i18n';
 afterEach(async () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  await internalDestroyServices([]);
+  await internalDestroyServices();
 });
 
 function createClient(store = new Caching(new CacheMemoryAdapter())) {
@@ -60,7 +60,7 @@ test('首次用到 store 时才登记生命周期：connect / disconnect', async
   await client.getAccessToken();
   expect(order).toEqual(['init']);
 
-  await internalDestroyServices([]);
+  await internalDestroyServices();
   expect(order).toEqual(['init', 'destroy']);
 });
 

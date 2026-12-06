@@ -1,4 +1,5 @@
 import { parseDuration, Service, sleep } from '@aomex/common';
+import { raceWithTimeout } from '@aomex/internal-tools';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -272,12 +273,11 @@ export function createPlaywrightService(
 
       this._browser = null;
       try {
-        await Promise.race([
-          browser.close(),
-          sleep(closeTimeoutMs).then(() => {
-            throw new Error(i18n.t('close_browser_timeout'));
-          }),
-        ]);
+        await raceWithTimeout(
+          [browser.close()],
+          closeTimeoutMs,
+          i18n.t('close_browser_timeout'),
+        );
       } catch (error) {
         this.warn(
           i18n.t('close_browser_failed', {
@@ -370,12 +370,11 @@ export function createPlaywrightService(
 
     protected async closeContextQuietly(context: BrowserContext): Promise<void> {
       try {
-        await Promise.race([
-          context.close(),
-          sleep(closeTimeoutMs).then(() => {
-            throw new Error(i18n.t('close_context_timeout'));
-          }),
-        ]);
+        await raceWithTimeout(
+          [context.close()],
+          closeTimeoutMs,
+          i18n.t('close_context_timeout'),
+        );
       } catch (error) {
         this.warn(
           i18n.t('close_context_failed', {

@@ -8,7 +8,7 @@ const logger = { warn: vi.fn() } as unknown as Logger;
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await internalDestroyServices([]);
+  await internalDestroyServices();
 });
 
 function mockBrowser(overrides?: {

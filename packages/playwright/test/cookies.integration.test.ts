@@ -4,7 +4,7 @@ import { afterEach, expect, test } from 'vitest';
 import { createPlaywrightService } from '../src';
 
 afterEach(async () => {
-  await internalDestroyServices([]);
+  await internalDestroyServices();
 });
 
 /**
