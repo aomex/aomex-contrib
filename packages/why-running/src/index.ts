@@ -28,7 +28,8 @@ type Tracked = {
 
 export type RegisterWhyRunningOptions = {
   /**
-   * SIGINT / SIGTERM 后延迟多少毫秒再 dump。
+   * 关停意图出现后延迟多少毫秒再 dump。
+   * 触发源：SIGINT / SIGTERM，或进程事件 `aomex:exit`（只调度一次）。
    * 也可通过环境变量 `WHY_RUNNING_DELAY` 设置；显式传入时优先于环境变量。
    * 默认值：`5000`
    */
@@ -159,8 +160,8 @@ const describeResource = (type: string, resource: LooseResource): string[] => {
 let registered = false;
 
 /**
- * 注册：SIGINT / SIGTERM 后若进程仍未退出，打印仍保持运行的 async handle 与调用栈。
- * 重复调用无效。
+ * 注册：关停意图出现后若进程仍未退出，打印仍保持运行的 async handle 与调用栈。
+ * 触发：SIGINT / SIGTERM，以及进程事件 `aomex:exit`。重复调用无效。
  */
 export const registerWhyRunning = (options: RegisterWhyRunningOptions = {}): void => {
   if (registered) return;
@@ -228,4 +229,5 @@ export const registerWhyRunning = (options: RegisterWhyRunningOptions = {}): voi
   };
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
+  process.once('aomex:exit', onSignal);
 };

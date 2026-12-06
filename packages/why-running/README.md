@@ -1,6 +1,6 @@
 # @aomex-contrib/why-running
 
-排查「按了 Ctrl+C / 发了 SIGTERM，进程却不退出」时用：延迟几秒后，把仍挂着的 async handle（类型、asyncId、资源摘要）和创建时的调用栈打到 stderr。
+排查「关停后进程却不退出」时用：在 SIGINT / SIGTERM，或进程事件 `aomex:exit` 之后，延迟再把仍挂着的 async handle（类型、asyncId、资源摘要）和创建时的调用栈打到 stderr。
 
 ---
 
@@ -49,6 +49,8 @@ registerWhyRunning({
 ```ts
 registerWhyRunning();
 ```
+
+除信号外，也会在进程事件 `aomex:exit` 上开始计时（`ConsoleApp.exit()` 收尾后发出）。`--import` 注入同样生效，不必把 App 传进来。
 
 ---
 
@@ -99,7 +101,7 @@ const child = spawn(process.execPath, ['src/web.ts'], {
 
 1. 按上面任一方式启动进程
 2. 故意留一个未 `clear` 的 `setInterval`，或未 `close` 的 server
-3. 终端按 `Ctrl+C`（SIGINT），或对进程发 SIGTERM
+3. 终端按 `Ctrl+C`（SIGINT）、发 SIGTERM，或让进程发出 `aomex:exit`（例如 `ConsoleApp.exit()` 收尾后）
 4. 等待约 `delay` 毫秒后，stderr 应出现类似：
 
 ```text

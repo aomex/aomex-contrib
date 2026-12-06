@@ -15,8 +15,11 @@ type RunResult = {
 const runFixture = async (options: {
   env?: Record<string, string | undefined>;
   importRegister?: boolean;
+  /** 写入子进程 stdin 的一行命令。默认值：`SIGTERM` */
+  command?: 'SIGINT' | 'SIGTERM' | 'aomex:exit';
+  /** @deprecated 使用 `command` */
   signal?: 'SIGINT' | 'SIGTERM';
-  /** 发信号后等待多久再读输出并强杀。默认值：`250` */
+  /** 发命令后等待多久再读输出并强杀。默认值：`250` */
   afterSignalMs?: number;
 }): Promise<RunResult> => {
   const child = spawn(process.execPath, [runner, fixture], {
@@ -48,7 +51,7 @@ const runFixture = async (options: {
   }
   expect(stdout, '子进程应打印 ready').toContain('ready');
 
-  child.stdin!.write(`${options.signal ?? 'SIGTERM'}\n`);
+  child.stdin!.write(`${options.command ?? options.signal ?? 'SIGTERM'}\n`);
   await delay(options.afterSignalMs ?? 250);
 
   if (child.exitCode == null && child.signalCode == null) {
@@ -134,4 +137,12 @@ test('WHY_RUNNING_DELAY 未到时不 dump（register 注入）', async () => {
   });
 
   expect(stderr).not.toMatch(/keeping the process running/);
+});
+
+test('进程事件 aomex:exit 后 dump', async () => {
+  const { stderr } = await runFixture({ command: 'aomex:exit' });
+
+  expect(stderr).toMatch(/There are [1-9]\d* handle\(s\) keeping the process running/);
+  expect(stderr).toMatch(/# Timeout \(asyncId=\d+\)/);
+  expect(stderr).toMatch(/hold-open\.ts/);
 });
