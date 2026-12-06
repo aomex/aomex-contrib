@@ -1,31 +1,9 @@
 import type { DurationInput } from '@aomex/common';
 import type { Logger } from '@aomex/logger';
-import type { BrowserContextOptions, Cookie, LaunchOptions, Page } from 'playwright';
-import type RecaptchaPlugin from 'puppeteer-extra-plugin-recaptcha';
-import type { RecaptchaPluginPageAdditions } from 'puppeteer-extra-plugin-recaptcha/dist/types.js';
+import type { BrowserContextOptions, Cookie, LaunchOptions, Page } from 'patchright';
 
-/** `puppeteer-extra-plugin-recaptcha` 配置（传给 `RecaptchaPlugin(...)`） */
-export type RecaptchaOptions = NonNullable<Parameters<typeof RecaptchaPlugin>[0]>;
-
-type RecaptchaMethodName = keyof RecaptchaPluginPageAdditions;
-
-/**
- * 未启用 recaptcha 时禁用人机方法。
- * 插件会把这些方法 ambient 扩成 `Page` 上的必有函数。
- * 不能写成 `Page & { findRecaptchas: never }`：必有函数和 `never` 冲突后，
- * 交叉类型会被收成 `never`，`goto` 等普通方法一起消失。
- * 先 `Omit` 掉原方法，再声明为 `never`。
- */
-type PageWithoutRecaptcha = Omit<Page, RecaptchaMethodName> & {
-  [K in RecaptchaMethodName]: never;
-};
-
-/**
- * `withPage` 回调中的 Page。
- * `true`：沿用插件 ambient 扩展；`false`：人机方法为 `never`，不可调用。
- */
-export type PlaywrightPage<HasRecaptcha extends boolean = false> =
-  HasRecaptcha extends true ? Page : PageWithoutRecaptcha;
+/** `withPage` 回调中的 Page */
+export type PlaywrightPage = Page;
 
 /** `getStats()` 返回值 */
 export type PlaywrightServiceStats = {
@@ -73,37 +51,22 @@ export type PlaywrightViewport = {
 export type CreatePlaywrightServiceOptions = {
   /**
    * 是否无头。
-   * 设为 `false` 时走有界面 Chromium；在 Linux 且环境变量无 `DISPLAY` 时，
-   * Service 会尝试自动拉起 `Xvfb`（需系统已安装，见 README「Docker：官方 Node 镜像」）。
+   * 默认无头，方便 Docker / CI。要更强反检测可设 `false`（Linux 无 `DISPLAY` 时会尝试起 Xvfb，镜像需已装）。
    * 默认值：`true`
    */
   headless?: boolean;
   /**
-   * 是否启用 `puppeteer-extra-plugin-stealth`（经 `playwright-extra`）。
-   * 默认值：`true`
+   * Context 视口。`null` 表示跟随真实窗口，避免固定分辨率指纹。
+   * 默认值：`null`
    */
-  stealth?: boolean;
+  viewport?: PlaywrightViewport | null;
   /**
-   * 启用 `puppeteer-extra-plugin-recaptcha`（经 `playwright-extra`）。
-   * 传入后可在 `withPage` 回调里调用 `page.solveRecaptchas()`。
-   * 不传则不挂载。
-   *
-   * @example
-   * ```ts
-   * createPlaywrightService({
-   *   logger,
-   *   recaptcha: {
-   *     provider: { id: '2captcha', token: process.env.TWOCAPTCHA_TOKEN! },
-   *   },
-   * })
-   * ```
+   * Context 时区。不传则沿用浏览器/系统默认（更利于反检测；有代理时建议与出口地区一致）。
    */
-  recaptcha?: RecaptchaOptions;
-  /** 默认值：`{ width: 1400, height: 800 }` */
-  viewport?: PlaywrightViewport;
-  /** 默认值：`'America/New_York'` */
   timezoneId?: string;
-  /** 默认值：`'en-US'` */
+  /**
+   * Context 语言。不传则沿用浏览器/系统默认。
+   */
   locale?: string;
   /** Context 默认超时（含导航）。默认值：`2 minutes` */
   defaultTimeout?: DurationInput;
@@ -122,14 +85,17 @@ export type CreatePlaywrightServiceOptions = {
    */
   maxConcurrent?: number;
   /**
-   * 传给 `chromium.launch` 的选项（不含 `headless` / `proxy`）。
-   * `args` 会追加在内置默认 args 与 `--window-size` 之后。
+   * 传给 `chromium.launch` 的选项（不含 `headless` / `proxy` / `channel`）。
+   * `channel` 固定为 `'chrome'`（需镜像已 `patchright install chrome`），不可改。
+   * `args` 会追加在内置默认 args 之后。
    */
-  launch?: Omit<LaunchOptions, 'headless' | 'proxy'>;
+  launch?: Omit<LaunchOptions, 'headless' | 'proxy' | 'channel'>;
   /**
    * 日志出口（如项目里的 `Logger` 实例 / `services.logger`）。
    */
   logger: Logger;
-  /** 自定义 User-Agent。默认值：按 Chromium 版本拼 Chrome UA */
+  /**
+   * 自定义 User-Agent。默认不设置，沿用浏览器自带 UA（反检测推荐）。
+   */
   userAgent?: string;
 };

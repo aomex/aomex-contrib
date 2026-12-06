@@ -1,4 +1,4 @@
-# @aomex-contrib/playwright
+# @aomex-contrib/browser
 
 ## 0.3.2
 

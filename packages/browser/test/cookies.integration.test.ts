@@ -16,7 +16,6 @@ test('withPage addCookies 可写入 SameSite=None 会话 Cookie', async () => {
     browser: async () =>
       createPlaywrightService({
         logger: new Logger(),
-        stealth: false,
         headless: true,
       }),
   });

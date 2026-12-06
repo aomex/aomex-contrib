@@ -23,7 +23,7 @@ jobs:
           cache: true
           install: false
       - run: pnpm install
-      - name: Install Playwright Linux dependencies
+      - name: Install Patchright Linux dependencies
         if: runner.os == 'Linux'
-        run: pnpm --filter @aomex-contrib/playwright exec playwright install-deps chromium
+        run: pnpm --filter @aomex-contrib/browser exec patchright install-deps chrome
       - run: pnpm test

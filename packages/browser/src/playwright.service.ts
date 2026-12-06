@@ -4,30 +4,21 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  chromium as vanillaChromium,
-  type Browser,
-  type BrowserContext,
-} from 'playwright';
-import { addExtra } from 'playwright-extra';
-import RecaptchaPlugin from 'puppeteer-extra-plugin-recaptcha';
-import StealthPlugin from 'puppeteer-extra-plugin-stealth';
+import { chromium, type Browser, type BrowserContext } from 'patchright';
 import { i18n } from './i18n';
 import type {
   CreatePlaywrightServiceOptions,
   PlaywrightPage,
   PlaywrightServiceStats,
   PlaywrightViewport,
-  RecaptchaOptions,
   WithPageOptions,
 } from './types';
-import { chromeUserAgentFromVersion, toPlaywrightProxy } from './utils';
+import { toPlaywrightProxy } from './utils';
 
-const DEFAULT_VIEWPORT: PlaywrightViewport = { width: 1400, height: 800 };
+/** Xvfb 在未指定 viewport 时的屏幕尺寸（仅虚拟显示，不注入到 Context） */
+const XVFB_FALLBACK_SIZE: PlaywrightViewport = { width: 1920, height: 1080 };
 
 const DEFAULT_LAUNCH_ARGS = [
-  '--lang=en-US,en',
-  '--disable-blink-features=AutomationControlled',
   '--disable-gpu',
   '--disable-dev-shm-usage',
   '--disable-setuid-sandbox',
@@ -38,58 +29,42 @@ const DEFAULT_LAUNCH_ARGS = [
 ];
 
 /** `createPlaywrightService` 返回类的实例公开 API */
-export type PlaywrightService<HasRecaptcha extends boolean = false> = Service & {
+export type PlaywrightService = Service & {
   withPage<T>(
     opts: WithPageOptions,
-    onHandle: (page: PlaywrightPage<HasRecaptcha>, context: BrowserContext) => Promise<T>,
+    onHandle: (page: PlaywrightPage, context: BrowserContext) => Promise<T>,
   ): Promise<T>;
   getStats(): PlaywrightServiceStats;
 };
 
-export type PlaywrightServiceCtor<HasRecaptcha extends boolean = false> =
-  new () => PlaywrightService<HasRecaptcha>;
+export type PlaywrightServiceCtor = new () => PlaywrightService;
 
 /**
- * 创建 Playwright Browser Service 子类。
+ * 创建 Playwright Browser Service 子类（底层为 [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright)）。
  *
- * - `onInit`：启动唯一 Chromium 进程（默认经 playwright-extra + stealth）
+ * - `onInit`：启动唯一 Chromium 进程
  * - `withPage`：每次新建带代理的 `BrowserContext` + `Page`，用完关闭 Context
  * - `getStats`：并发占用与 Browser 连接状态
  * - `idleTimeout`：空闲且无进行中任务时关闭 Browser；下次 `withPage` 再启
  * - `maxConcurrent`：同时进行的 `withPage` 上限，超出排队
- * - `recaptcha`：可选挂载 recaptcha 插件；传入后 `withPage` 的 page 类型带解题方法
  * - `onDestroy`：关闭进程；超时则强杀
  *
  * 站点点击流等业务逻辑请放在业务 Service，不要塞进本类。
  */
 export function createPlaywrightService(
-  opts: CreatePlaywrightServiceOptions & { recaptcha: RecaptchaOptions },
-): PlaywrightServiceCtor<true>;
-export function createPlaywrightService(
   opts: CreatePlaywrightServiceOptions,
-): PlaywrightServiceCtor<false>;
-export function createPlaywrightService(
-  opts: CreatePlaywrightServiceOptions,
-): PlaywrightServiceCtor<boolean> {
+): PlaywrightServiceCtor {
   const headless = opts.headless ?? true;
-  const stealth = opts.stealth ?? true;
-  const viewport = opts.viewport ?? DEFAULT_VIEWPORT;
-  const timezoneId = opts.timezoneId ?? 'America/New_York';
-  const locale = opts.locale ?? 'en-US';
+  /** 未传 → `null`（跟随窗口）；显式传对象则固定视口 */
+  const viewport = opts.viewport === undefined ? null : opts.viewport;
+  const timezoneId = opts.timezoneId;
+  const locale = opts.locale;
   const defaultTimeoutMs = parseDuration(opts.defaultTimeout ?? '2 minutes');
   const closeTimeoutMs = parseDuration(opts.closeTimeout ?? '10 seconds');
   const idleTimeoutMs = parseDuration(opts.idleTimeout);
   const maxConcurrent = opts.maxConcurrent;
   if (maxConcurrent != null && (!Number.isInteger(maxConcurrent) || maxConcurrent < 1)) {
     throw new Error(i18n.t('max_concurrent_invalid'));
-  }
-  // 每次工厂调用独立 launcher，避免多次 create 时往全局 chromium 重复挂插件
-  const chromium = addExtra(vanillaChromium);
-  if (stealth) {
-    chromium.use(StealthPlugin());
-  }
-  if (opts.recaptcha) {
-    chromium.use(RecaptchaPlugin(opts.recaptcha));
   }
 
   return class PlaywrightService extends Service {
@@ -135,12 +110,12 @@ export function createPlaywrightService(
     protected async launchBrowser(): Promise<Browser> {
       const { args: extraArgs, ...launchRest } = opts.launch ?? {};
       return chromium.launch({
-        headless,
-        ignoreDefaultArgs: ['--enable-automation'],
         ...launchRest,
+        channel: 'chrome',
+        headless,
         args: [
           ...DEFAULT_LAUNCH_ARGS,
-          `--window-size=${viewport.width},${viewport.height}`,
+          ...(viewport ? [`--window-size=${viewport.width},${viewport.height}`] : []),
           ...(extraArgs ?? []),
         ],
       });
@@ -220,7 +195,7 @@ export function createPlaywrightService(
      */
     async withPage<T>(
       pageOpts: WithPageOptions,
-      onHandle: (page: PlaywrightPage<boolean>, context: BrowserContext) => Promise<T>,
+      onHandle: (page: PlaywrightPage, context: BrowserContext) => Promise<T>,
     ): Promise<T> {
       await this.acquireSlot();
       try {
@@ -230,10 +205,10 @@ export function createPlaywrightService(
 
         const context = await browser.newContext({
           viewport,
-          locale,
-          timezoneId,
           ignoreHTTPSErrors: true,
-          userAgent: opts.userAgent ?? chromeUserAgentFromVersion(browser.version()),
+          ...(locale ? { locale } : null),
+          ...(timezoneId ? { timezoneId } : null),
+          ...(opts.userAgent ? { userAgent: opts.userAgent } : null),
           ...contextOpts,
           ...(proxy ? { proxy } : null),
         });
@@ -248,7 +223,7 @@ export function createPlaywrightService(
         const page = await context.newPage();
 
         try {
-          return await onHandle(page as PlaywrightPage<boolean>, context);
+          return await onHandle(page, context);
         } finally {
           await this.closeContextQuietly(context);
         }
@@ -316,7 +291,7 @@ export function createPlaywrightService(
         return;
       }
 
-      const { width, height } = viewport;
+      const { width, height } = viewport ?? XVFB_FALLBACK_SIZE;
       const xvfb = spawn(
         'Xvfb',
         [display, '-screen', '0', `${width}x${height}x24`, '-nolisten', 'tcp'],
@@ -349,7 +324,7 @@ export function createPlaywrightService(
 
     protected forceKillBrowser(browser: Browser): void {
       try {
-        // playwright 类型上 Browser.process 偶发缺失；运行时 chromium.launch 实例有此方法
+        // patchright 类型上 Browser.process 偶发缺失；运行时 chromium.launch 实例有此方法
         const proc = (
           browser as Browser & {
             process?: () => {
@@ -383,5 +358,5 @@ export function createPlaywrightService(
         );
       }
     }
-  } as PlaywrightServiceCtor<boolean>;
+  };
 }

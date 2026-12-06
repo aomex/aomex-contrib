@@ -1,6 +1,6 @@
 import { combineServices, internalDestroyServices, sleep } from '@aomex/common';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { Browser, BrowserContext, Page } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'patchright';
 import type { Logger } from '@aomex/logger';
 import { createPlaywrightService, i18n, type PlaywrightServiceCtor } from '../src';
 
@@ -46,7 +46,7 @@ function stubLaunchBrowser(Ctor: PlaywrightServiceCtor, impl: () => Promise<Brow
 }
 
 test('getStats 返回并发与连接状态', async () => {
-  const Ctor = createPlaywrightService({ logger, maxConcurrent: 1 });
+  const Ctor = createPlaywrightService({ logger, headless: true, maxConcurrent: 1 });
   stubLaunchBrowser(Ctor, async () => mockBrowser());
 
   const services = await combineServices({
@@ -84,7 +84,7 @@ test('getStats 返回并发与连接状态', async () => {
 
 test('onInit 启动 Browser；多次 withPage 只 launch 一次', async () => {
   const launched: Browser[] = [];
-  const Ctor = createPlaywrightService({ logger });
+  const Ctor = createPlaywrightService({ logger, headless: true });
   stubLaunchBrowser(Ctor, async () => {
     const browser = mockBrowser();
     launched.push(browser);
@@ -108,7 +108,7 @@ test('withPage 注入 proxy，结束后关闭 Context', async () => {
     return ctx;
   });
 
-  const Ctor = createPlaywrightService({ logger });
+  const Ctor = createPlaywrightService({ logger, headless: true });
   stubLaunchBrowser(Ctor, async () => mockBrowser({ newContext }));
 
   const services = await combineServices({
@@ -142,7 +142,7 @@ test('withPage 注入 proxy，结束后关闭 Context', async () => {
 });
 
 test('Browser 断开后 withPage 抛错', async () => {
-  const Ctor = createPlaywrightService({ logger });
+  const Ctor = createPlaywrightService({ logger, headless: true });
   stubLaunchBrowser(Ctor, async () => mockBrowser({ isConnected: () => false }));
 
   const services = await combineServices({
@@ -158,7 +158,7 @@ test('idleTimeout 空闲后关闭，再次 withPage 会重新 launch', async () 
   const launched: Browser[] = [];
   const closed: Browser[] = [];
 
-  const Ctor = createPlaywrightService({ logger, idleTimeout: 40 });
+  const Ctor = createPlaywrightService({ logger, headless: true, idleTimeout: 40 });
   stubLaunchBrowser(Ctor, async () => {
     const browser = mockBrowser({
       close: async () => {
@@ -187,7 +187,7 @@ test('withPage 进行中不会被 idleTimeout 关掉', async () => {
   const launched: Browser[] = [];
   const closed: Browser[] = [];
 
-  const Ctor = createPlaywrightService({ logger, idleTimeout: 30 });
+  const Ctor = createPlaywrightService({ logger, headless: true, idleTimeout: 30 });
   stubLaunchBrowser(Ctor, async () => {
     const browser = mockBrowser({
       close: async () => {
@@ -216,7 +216,7 @@ test('maxConcurrent 限制同时 withPage 数量，超出排队', async () => {
   let concurrent = 0;
   let maxSeen = 0;
 
-  const Ctor = createPlaywrightService({ logger, maxConcurrent: 2 });
+  const Ctor = createPlaywrightService({ logger, headless: true, maxConcurrent: 2 });
   stubLaunchBrowser(Ctor, async () => mockBrowser());
 
   const services = await combineServices({
@@ -237,10 +237,10 @@ test('maxConcurrent 限制同时 withPage 数量，超出排队', async () => {
 });
 
 test('maxConcurrent 非法值抛错', () => {
-  expect(() => createPlaywrightService({ logger, maxConcurrent: 0 })).toThrow(
-    i18n.t('max_concurrent_invalid'),
-  );
-  expect(() => createPlaywrightService({ logger, maxConcurrent: 1.5 })).toThrow(
-    i18n.t('max_concurrent_invalid'),
-  );
+  expect(() =>
+    createPlaywrightService({ logger, headless: true, maxConcurrent: 0 }),
+  ).toThrow(i18n.t('max_concurrent_invalid'));
+  expect(() =>
+    createPlaywrightService({ logger, headless: true, maxConcurrent: 1.5 }),
+  ).toThrow(i18n.t('max_concurrent_invalid'));
 });

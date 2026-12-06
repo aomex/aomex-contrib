@@ -7,7 +7,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "postinstall": "pnpm --filter @aomex-contrib/playwright exec playwright install chromium",
+    "postinstall": "pnpm --filter @aomex-contrib/browser exec patchright install chrome",
     "test": "vitest",
     "build": "node scripts/remove-dist.mjs && pnpm --recursive --workspace-concurrency 1 prepublishOnly",
     "prepare": "husky",
