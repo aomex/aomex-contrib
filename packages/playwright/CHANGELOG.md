@@ -1,5 +1,11 @@
 # @aomex-contrib/playwright
 
+## 0.3.2
+
+### Patch Changes
+
+- [`763206a`](https://github.com/aomex/aomex-contrib/commit/763206aa2f085192e397a1dd3fa994fa1d5ba906) Thanks [@geekact](https://github.com/geekact)! - 超时竞速里的定时器可能拖住进程退出
+
 ## 0.3.1
 
 ### Patch Changes
