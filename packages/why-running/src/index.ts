@@ -28,8 +28,9 @@ type Tracked = {
 
 export type RegisterWhyRunningOptions = {
   /**
-   * SIGINT 后延迟多少毫秒再 dump。
-   * 默认值：`3000`
+   * SIGINT / SIGTERM 后延迟多少毫秒再 dump。
+   * 也可通过环境变量 `WHY_RUNNING_DELAY` 设置；显式传入时优先于环境变量。
+   * 默认值：`5000`
    */
   delay?: number;
   /**
@@ -37,6 +38,13 @@ export type RegisterWhyRunningOptions = {
    * 默认值：`false`
    */
   nodeModules?: boolean;
+};
+
+const parseEnvDelay = (value: string | undefined): number | undefined => {
+  if (value == null || value === '') return undefined;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return n;
 };
 
 const warn = (message = '') => {
@@ -158,7 +166,7 @@ export const registerWhyRunning = (options: RegisterWhyRunningOptions = {}): voi
   if (registered) return;
   registered = true;
 
-  const delay = options.delay ?? 3_000;
+  const delay = options.delay ?? parseEnvDelay(process.env['WHY_RUNNING_DELAY']) ?? 5_000;
   const includeNodeModules = options.nodeModules ?? false;
   const resources = new Map<number, Tracked>();
 

@@ -16,12 +16,14 @@ pnpm add @aomex-contrib/why-running
 
 二选一，**不要叠用**（重复调用无效，第二种不会再生效）。
 
-| 方式                          | 何时用                                 | 能否改 `delay` / `nodeModules` |
-| ----------------------------- | -------------------------------------- | ------------------------------ |
-| 代码里 `registerWhyRunning()` | 能改业务入口，或要自定义参数           | 能                             |
-| `--import …/register`         | 不想改业务代码；CLI 或父进程注入子进程 | 不能（固定默认值）             |
+| 方式                          | 何时用                                 | 能否改 `delay` / `nodeModules`           |
+| ----------------------------- | -------------------------------------- | ---------------------------------------- |
+| 代码里 `registerWhyRunning()` | 能改业务入口，或要自定义参数           | 能                                       |
+| `--import …/register`         | 不想改业务代码；CLI 或父进程注入子进程 | `delay` 可用环境变量；`nodeModules` 不能 |
 
-默认：`delay: 3000`（收到信号后再等 3 秒才 dump）、`nodeModules: false`（栈里不打印 `node_modules`）。
+默认：`delay: 5000`（收到信号后再等 5 秒才 dump）、`nodeModules: false`（栈里不打印 `node_modules`）。
+
+环境变量 `WHY_RUNNING_DELAY`（毫秒）可覆盖默认 `delay`；代码里显式传入 `delay` 时优先于环境变量。
 
 `delay` 应小于父进程 / 编排系统的强杀超时，否则 dump 还没打完进程就被杀掉。
 
@@ -35,8 +37,8 @@ pnpm add @aomex-contrib/why-running
 import { registerWhyRunning } from '@aomex-contrib/why-running';
 
 registerWhyRunning({
-  // 默认值：`3000`
-  delay: 3000,
+  // 默认值：`5000`
+  delay: 5000,
   // 默认值：`false`
   nodeModules: false,
 });
@@ -50,14 +52,17 @@ registerWhyRunning();
 
 ---
 
-## 4. 方式 B：`--import` 注入（默认参数）
+## 4. 方式 B：`--import` 注入
 
-等价于入口里写了 `registerWhyRunning()`。业务文件不用改。
+等价于入口里写了 `registerWhyRunning()`。业务文件不用改；需要改 `delay` 时设环境变量即可。
 
 ### 4.1 命令行直接跑
 
 ```bash
 node --import @aomex-contrib/why-running/register src/web.ts
+
+# 自定义 delay（毫秒）
+WHY_RUNNING_DELAY=1000 node --import @aomex-contrib/why-running/register src/web.ts
 ```
 
 ### 4.2 父进程 `spawn` / `fork` 子进程
@@ -71,6 +76,7 @@ const child = spawn(process.execPath, ['src/web.ts'], {
   stdio: 'inherit',
   env: {
     ...process.env,
+    WHY_RUNNING_DELAY: '1000',
     NODE_OPTIONS: [
       process.env.NODE_OPTIONS,
       '--import @aomex-contrib/why-running/register',
@@ -85,7 +91,7 @@ const child = spawn(process.execPath, ['src/web.ts'], {
 
 1. 改的是**子进程**的环境，不是当前 `start.mjs` 自己
 2. `.filter(Boolean).join(' ')`：原先没有 `NODE_OPTIONS` 时不会多出一个空段
-3. 需要自定义 `delay` 时改用方式 A，不要再叠 `--import`
+3. 需要改 `nodeModules` 时改用方式 A，不要再叠 `--import`
 
 ---
 

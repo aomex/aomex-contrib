@@ -108,15 +108,30 @@ test('重复 registerWhyRunning 仍只按首次配置 dump 一次', async () => 
   expect(hits).toHaveLength(1);
 });
 
-test('经 register 入口注入后在默认 delay 后 dump', async () => {
+test('经 register 入口注入后可通过 WHY_RUNNING_DELAY 设置 delay', async () => {
   const { stderr } = await runFixture({
     importRegister: true,
-    env: { WHY_SELF_REGISTER: '0' },
-    // register.ts 固定 delay=3000
-    afterSignalMs: 3_200,
+    env: {
+      WHY_SELF_REGISTER: '0',
+      WHY_RUNNING_DELAY: '80',
+    },
+    afterSignalMs: 250,
   });
 
   expect(stderr).not.toMatch(/Error|ERR_/);
   expect(stderr).toMatch(/There are [1-9]\d* handle\(s\) keeping the process running/);
   expect(stderr).toMatch(/# Timeout \(asyncId=\d+\)/);
+});
+
+test('WHY_RUNNING_DELAY 未到时不 dump（register 注入）', async () => {
+  const { stderr } = await runFixture({
+    importRegister: true,
+    env: {
+      WHY_SELF_REGISTER: '0',
+      WHY_RUNNING_DELAY: '800',
+    },
+    afterSignalMs: 100,
+  });
+
+  expect(stderr).not.toMatch(/keeping the process running/);
 });
