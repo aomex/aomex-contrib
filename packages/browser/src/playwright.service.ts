@@ -113,6 +113,12 @@ export function createPlaywrightService(
         ...launchRest,
         channel: 'chrome',
         headless,
+        // Playwright 默认在 SIGINT / SIGTERM / SIGHUP 里立刻关掉浏览器。
+        // 这会赶在 aomex 排空请求、调用 onDestroy 之前打断进行中的 withPage，
+        // 且与 browser.close() 叠成第二次 gracefullyClose，进程被直接 SIGKILL。
+        handleSIGINT: false,
+        handleSIGTERM: false,
+        handleSIGHUP: false,
         args: [
           ...DEFAULT_LAUNCH_ARGS,
           ...(viewport ? [`--window-size=${viewport.width},${viewport.height}`] : []),

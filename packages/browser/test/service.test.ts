@@ -1,6 +1,6 @@
 import { combineServices, internalDestroyServices, sleep } from '@aomex/common';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { Browser, BrowserContext, Page } from 'patchright';
+import { chromium, type Browser, type BrowserContext, type Page } from 'patchright';
 import type { Logger } from '@aomex/logger';
 import { createPlaywrightService, i18n, type PlaywrightServiceCtor } from '../src';
 
@@ -234,6 +234,31 @@ test('maxConcurrent 限制同时 withPage 数量，超出排队', async () => {
 
   await Promise.all([run(), run(), run(), run()]);
   expect(maxSeen).toBe(2);
+});
+
+test('launch 不把进程信号交给 Playwright', async () => {
+  const launch = vi.spyOn(chromium, 'launch').mockResolvedValue(mockBrowser());
+  const Ctor = createPlaywrightService({
+    logger,
+    headless: true,
+    launch: { args: ['--test-flag'] },
+  });
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+  await services.browser.getStats();
+
+  expect(launch).toHaveBeenCalledWith(
+    expect.objectContaining({
+      channel: 'chrome',
+      headless: true,
+      handleSIGINT: false,
+      handleSIGTERM: false,
+      handleSIGHUP: false,
+      args: expect.arrayContaining(['--test-flag']),
+    }),
+  );
 });
 
 test('maxConcurrent 非法值抛错', () => {

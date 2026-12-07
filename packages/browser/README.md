@@ -10,23 +10,11 @@
 
 ## 安装浏览器
 
-`pnpm add` 只装 npm 包，不会下载浏览器。默认走 **Google Chrome**，本地可在业务项目加：
-
-```json
-{
-  "scripts": {
-    "postinstall": "patchright install chrome"
-  }
-}
-```
-
-Docker 构建时再带系统依赖内联安装（需 root）：
-
-```dockerfile
-RUN pnpm exec patchright install --with-deps chrome
-```
+`pnpm add` 只装 npm 包，不会下载浏览器。本包 `channel` 固定为 **Google Chrome**。
 
 本包运行时要求 **Node >= 26.13.0**。`patchright` 为 peer，需业务侧自行安装（不要再装 `playwright` 当驱动）。
+
+推荐用法：业务项目用 `postinstall` 装 Chrome；Docker 再加一条系统依赖即可（不要每次 `--with-deps`）。加 `--no-shell`，避免顺带下载用不到的 `chromium-headless-shell`。
 
 ### 本地
 
@@ -34,14 +22,29 @@ RUN pnpm exec patchright install --with-deps chrome
 pnpm add @aomex-contrib/browser patchright
 ```
 
+```json
+{
+  "scripts": {
+    "postinstall": "patchright install --no-shell chrome"
+  }
+}
+```
+
 ### Docker
+
+`pnpm install` 会跑上面的 `postinstall` 装好 Chrome；镜像里再补系统依赖：
 
 ```dockerfile
 FROM node:26
 
 WORKDIR /app
 
-RUN pnpm exec patchright install --with-deps chrome
+RUN pnpm install --frozen-lockfile
+
+# 只装 Linux 系统库，不重复装 Chrome
+RUN pnpm exec patchright install-deps chrome
+
+...
 
 CMD ["node", "dist/index.js"]
 ```
@@ -71,9 +74,7 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends xvfb \
   && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
-
-RUN pnpm exec patchright install --with-deps chrome
+...
 
 CMD ["node", "dist/index.js"]
 ```
@@ -210,19 +211,19 @@ const cookies = await services.browser.withPage(
 
 `createPlaywrightService({ ... })`：
 
-| 字段             | 说明                                                                       | 默认           |
-| ---------------- | -------------------------------------------------------------------------- | -------------- |
-| `headless`       | 是否无头；`false` 时 Linux 无 DISPLAY 会自动起 Xvfb（需已安装）            | `true`         |
-| `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                             | `null`         |
-| `timezoneId`     | Context 时区；不传则用系统默认                                             | —              |
-| `locale`         | Context 语言；不传则用系统默认                                             | —              |
-| `defaultTimeout` | Context 默认超时（`DurationInput`）                                        | `'2 minutes'`  |
-| `closeTimeout`   | 关闭 Browser/Context 等待上限                                              | `'10 seconds'` |
-| `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                    | —              |
-| `maxConcurrent`  | 同时 `withPage` 上限；超出排队；不传则不限制                               | —              |
-| `launch`         | `chromium.launch` 选项（不含 `channel`，已焊死 `chrome`）；`args` 追加其后 | —              |
-| `logger`         | **必填**，`Logger` 实例                                                    | —              |
-| `userAgent`      | 自定义 UA；默认不设置（推荐）                                              | —              |
+| 字段             | 说明                                                                                                  | 默认           |
+| ---------------- | ----------------------------------------------------------------------------------------------------- | -------------- |
+| `headless`       | 是否无头；`false` 时 Linux 无 DISPLAY 会自动起 Xvfb（需已安装）                                       | `true`         |
+| `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                                                        | `null`         |
+| `timezoneId`     | Context 时区；不传则用系统默认                                                                        | —              |
+| `locale`         | Context 语言；不传则用系统默认                                                                        | —              |
+| `defaultTimeout` | Context 默认超时（`DurationInput`）                                                                   | `'2 minutes'`  |
+| `closeTimeout`   | 关闭 Browser/Context 等待上限                                                                         | `'10 seconds'` |
+| `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                                               | —              |
+| `maxConcurrent`  | 同时 `withPage` 上限；超出排队；不传则不限制                                                          | —              |
+| `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后 | —              |
+| `logger`         | **必填**，`Logger` 实例                                                                               | —              |
+| `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                         | —              |
 
 站点专用点击流放在**业务 Service**。
 

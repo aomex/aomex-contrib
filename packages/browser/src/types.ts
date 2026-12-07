@@ -85,11 +85,25 @@ export type CreatePlaywrightServiceOptions = {
    */
   maxConcurrent?: number;
   /**
-   * 传给 `chromium.launch` 的选项（不含 `headless` / `proxy` / `channel`）。
-   * `channel` 固定为 `'chrome'`（需镜像已 `patchright install chrome`），不可改。
-   * `args` 会追加在内置默认 args 之后。
+   * 追加传给 `chromium.launch` 的选项。`args` 会追加在内置默认 args 之后。
+   * `channel` 固定为 `'chrome'`（需镜像已 `patchright install chrome`）。
+   * `headless` 用顶层字段；`proxy` 走 `withPage`。
+   * `handleSIGINT` / `handleSIGTERM` / `handleSIGHUP` 固定为 `false`，进程信号交给 aomex 关停，
+   * 避免 Playwright 抢先关掉浏览器。
    */
-  launch?: Omit<LaunchOptions, 'headless' | 'proxy' | 'channel'>;
+  launch?: Pick<
+    LaunchOptions,
+    | 'args'
+    | 'artifactsDir'
+    | 'chromiumSandbox'
+    | 'downloadsPath'
+    | 'env'
+    | 'executablePath'
+    | 'ignoreDefaultArgs'
+    | 'slowMo'
+    | 'timeout'
+    | 'tracesDir'
+  >;
   /**
    * 日志出口（如项目里的 `Logger` 实例 / `services.logger`）。
    */
