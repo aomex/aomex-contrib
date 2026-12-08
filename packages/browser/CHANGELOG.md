@@ -1,5 +1,11 @@
 # @aomex-contrib/browser
 
+## 1.0.1
+
+### Patch Changes
+
+- [`d0c723a`](https://github.com/aomex/aomex-contrib/commit/d0c723ac619a963b33718ff49de52080062b3ec3) Thanks [@geekact](https://github.com/geekact)! - 关停时不再让 Playwright 抢先关掉浏览器，避免进行中的点击被进程信号打断
+
 ## 1.0.0
 
 ### Major Changes

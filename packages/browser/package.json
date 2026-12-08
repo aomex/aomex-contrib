@@ -1,6 +1,6 @@
 {
   "name": "@aomex-contrib/browser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "基于 Patchright 的浏览器服务",
   "repository": "git@github.com:aomex/aomex-contrib.git",
   "homepage": "https://aomex.js.org",
