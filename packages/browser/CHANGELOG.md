@@ -1,5 +1,11 @@
 # @aomex-contrib/browser
 
+## 1.0.2
+
+### Patch Changes
+
+- [`b63fa46`](https://github.com/aomex/aomex-contrib/commit/b63fa46acbb3ca16f0da43072eb31e4b737ad700) Thanks [@geekact](https://github.com/geekact)! - `BrowserProxy` 改为 `server` 与 `host`+`port` 二选一；`host`+`port` 支持 `protocol`（默认 `http`）
+
 ## 1.0.1
 
 ### Patch Changes
