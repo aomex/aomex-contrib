@@ -19,10 +19,18 @@ test('toPlaywrightProxy 支持 server 或 host+port，并合并鉴权', () => {
   expect(toPlaywrightProxy({ server: ' http://1.1.1.1:9 ' })).toEqual({
     server: 'http://1.1.1.1:9',
   });
+  expect(toPlaywrightProxy({ server: '   ' })).toBeUndefined();
   expect(toPlaywrightProxy({ host: '2.2.2.2', port: 8080 })).toEqual({
     server: 'http://2.2.2.2:8080',
   });
-  expect(toPlaywrightProxy({ host: '2.2.2.2' })).toBeUndefined();
+  expect(toPlaywrightProxy({ host: '2.2.2.2', port: 1080, protocol: 'socks5' })).toEqual({
+    server: 'socks5://2.2.2.2:1080',
+  });
+  expect(
+    toPlaywrightProxy({ host: '2.2.2.2', port: 1080, protocol: 'socks5://' }),
+  ).toEqual({
+    server: 'socks5://2.2.2.2:1080',
+  });
 
   const merged = mergeProxy(
     { host: '1.1.1.1', port: 80 },

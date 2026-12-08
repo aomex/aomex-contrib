@@ -3,6 +3,7 @@ import type { Logger } from '@aomex/logger';
 import type { BrowserContext, Page } from 'patchright';
 import {
   createPlaywrightService,
+  type BrowserProxy,
   type PlaywrightPage,
   type PlaywrightService,
 } from '../src';
@@ -24,3 +25,16 @@ void service.withPage({}, async (page, context) => {
   await page.goto('https://example.com');
   return null;
 });
+
+const byServer: BrowserProxy = { server: 'socks5://1.2.3.4:1080' };
+const byHost: BrowserProxy = { host: '1.2.3.4', port: 8080 };
+void byServer;
+void byHost;
+
+// @ts-expect-error server 与 host+port 二选一
+const invalidProxy: BrowserProxy = {
+  server: 'http://1.2.3.4:8080',
+  host: '1.2.3.4',
+  port: 8080,
+};
+void invalidProxy;

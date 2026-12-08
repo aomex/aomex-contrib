@@ -15,16 +15,31 @@ export type PlaywrightServiceStats = {
   connected: boolean;
 };
 
-/** 代理：`server` 与 `host`+`port` 二选一 */
-export type BrowserProxy = {
-  /** 完整代理地址，如 `http://1.2.3.4:8080` / `socks5://...` */
-  server?: string;
-  /** 主机名或 IP；与 `port` 一起使用 */
-  host?: string;
-  port?: number;
+type BrowserProxyAuth = {
   username?: string;
   password?: string;
 };
+
+/** 代理：`server` 与 `host`+`port` 二选一 */
+export type BrowserProxy =
+  | (BrowserProxyAuth & {
+      /** 完整代理地址，如 `http://1.2.3.4:8080` / `socks5://...` */
+      server: string;
+      host?: never;
+      port?: never;
+      protocol?: never;
+    })
+  | (BrowserProxyAuth & {
+      /** 主机名或 IP；与 `port` 一起使用 */
+      host: string;
+      port: number;
+      /**
+       * 代理协议。也可写成 `socks5://`；最终会规范成 `scheme://`。
+       * 默认值：`http`
+       */
+      protocol?: 'http' | 'https' | 'socks4' | 'socks5' | (string & {});
+      server?: never;
+    });
 
 /**
  * 单次 `withPage` 选项。

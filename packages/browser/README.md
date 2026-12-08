@@ -201,7 +201,7 @@ const cookies = await services.browser.withPage(
 | `maxConcurrent` | 同时 `withPage` 上限；超出排队                                |
 | `onDestroy`     | 关 Browser；超时强杀进程                                      |
 
-代理：`proxy.server` 或 `proxy.host` + `proxy.port`；账密写在 `proxy.username` / `proxy.password`。
+代理：`proxy.server`，或 `proxy.host` + `proxy.port`（可用 `protocol`，默认 `http`；SOCKS 写 `socks5`）；账密写在 `proxy.username` / `proxy.password`。
 
 人机验证（reCAPTCHA / hCaptcha）请在业务 Service 里直接调打码平台 API。
 

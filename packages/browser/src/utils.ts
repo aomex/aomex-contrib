@@ -13,7 +13,7 @@ export function mergeProxy(
   base: BrowserProxy | undefined,
   auth: { username: string; password: string } | undefined,
 ): BrowserProxy | undefined {
-  if (!base && !auth) return undefined;
+  if (!base) return undefined;
   return {
     ...base,
     ...(auth?.username
@@ -22,16 +22,21 @@ export function mergeProxy(
   };
 }
 
-/** 将 `BrowserProxy` 转为 Playwright `proxy`；无效则返回 `undefined` */
+/** 规范化协议名，如 `socks5` / `socks5://` → `socks5` */
+function normalizeProxyProtocol(protocol: string | undefined): string {
+  const raw = (protocol ?? 'http').trim().toLowerCase();
+  return raw.replace(/:\/\/*$/, '') || 'http';
+}
+
+/** 将 `BrowserProxy` 转为 Playwright `proxy`；`server` 空白则返回 `undefined` */
 export function toPlaywrightProxy(
   proxy: BrowserProxy | undefined,
 ): { server: string; username?: string; password?: string } | undefined {
   if (!proxy) return undefined;
-  const server = proxy.server?.trim()
-    ? proxy.server.trim()
-    : proxy.host && proxy.port != null
-      ? `http://${proxy.host}:${proxy.port}`
-      : undefined;
+  const server =
+    'host' in proxy
+      ? `${normalizeProxyProtocol(proxy.protocol)}://${proxy.host}:${proxy.port}`
+      : proxy.server.trim();
   if (!server) return undefined;
   return {
     server,
