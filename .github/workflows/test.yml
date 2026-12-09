@@ -25,5 +25,5 @@ jobs:
       - run: pnpm install
       - name: Install Patchright Linux dependencies
         if: runner.os == 'Linux'
-        run: pnpm --filter @aomex-contrib/browser exec patchright install-deps chrome
+        run: pnpm --filter @aomex-contrib/browser-patchright exec patchright install-deps chrome
       - run: pnpm test

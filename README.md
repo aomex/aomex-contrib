@@ -44,6 +44,6 @@ pnpm release            # 发布到 npm
 
 ## 其它集成
 
-| 包                                                                             | Version                                                     | 说明                  |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------- | --------------------- |
-| [`browser`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser) | ![npm](https://img.shields.io/npm/v/@aomex-contrib/browser) | Patchright 浏览器服务 |
+| 包                                                                                                   | Version                                                                | 说明                  |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------- |
+| [`browser-patchright`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-patchright) | ![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-patchright) | Patchright 浏览器服务 |
