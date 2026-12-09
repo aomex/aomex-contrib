@@ -5,13 +5,16 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready:
     '[Patchright] Browserul nu este pregătit sau conexiunea s-a întrerupt',
-  close_browser_timeout: 'Timpul a expirat la închiderea browserului',
+  close_browser_timeout: '[Patchright] Timpul a expirat la închiderea browserului',
   close_browser_failed: '[Patchright] Închiderea a eșuat, oprire forțată: {{message}}',
   force_kill_browser: '[Patchright] Procesul Chromium a fost oprit forțat, pid={{pid}}',
   force_kill_failed: '[Patchright] Oprirea forțată a eșuat: {{message}}',
-  close_context_timeout: 'Timpul a expirat la închiderea Context',
+  close_context_timeout: '[Patchright] Timpul a expirat la închiderea Context',
   close_context_failed: '[Patchright] Închiderea Context a eșuat: {{message}}',
-  xvfb_exited: 'Xvfb s-a închis, code={{code}}',
-  xvfb_start_failed: 'Pornirea Xvfb a eșuat',
-  max_concurrent_invalid: 'maxConcurrent trebuie să fie un număr întreg >= 1',
+  xvfb_exited: '[Patchright] Xvfb s-a închis, code={{code}}',
+  xvfb_start_failed: '[Patchright] Pornirea Xvfb a eșuat',
+  max_concurrent_invalid:
+    '[Patchright] maxConcurrent trebuie să fie un număr întreg >= 1',
+  session_unknown: '[Patchright] sesiune necunoscută sau deja închisă',
+  session_ended: '[Patchright] sesiunea a fost închisă',
 });

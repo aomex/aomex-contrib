@@ -4,13 +4,15 @@ import { zh } from './zh-cn';
 /** ca-ES */
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Patchright] El navegador no està a punt o s’ha desconnectat',
-  close_browser_timeout: 'S’ha esgotat el temps en tancar el navegador',
+  close_browser_timeout: '[Patchright] S’ha esgotat el temps en tancar el navegador',
   close_browser_failed: '[Patchright] No s’ha pogut tancar, aturada forçada: {{message}}',
   force_kill_browser: '[Patchright] Procés de Chromium aturat forçadament, pid={{pid}}',
   force_kill_failed: '[Patchright] L’aturada forçada ha fallat: {{message}}',
-  close_context_timeout: 'S’ha esgotat el temps en tancar el Context',
+  close_context_timeout: '[Patchright] S’ha esgotat el temps en tancar el Context',
   close_context_failed: '[Patchright] No s’ha pogut tancar el Context: {{message}}',
-  xvfb_exited: 'Xvfb ha sortit, code={{code}}',
-  xvfb_start_failed: 'No s’ha pogut iniciar Xvfb',
-  max_concurrent_invalid: 'maxConcurrent ha de ser un enter >= 1',
+  xvfb_exited: '[Patchright] Xvfb ha sortit, code={{code}}',
+  xvfb_start_failed: '[Patchright] No s’ha pogut iniciar Xvfb',
+  max_concurrent_invalid: '[Patchright] maxConcurrent ha de ser un enter >= 1',
+  session_unknown: '[Patchright] sessió desconeguda o ja tancada',
+  session_ended: '[Patchright] la sessió ja està tancada',
 });

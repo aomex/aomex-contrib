@@ -163,11 +163,13 @@ export default class BrowserService extends PatchrightService {
 }
 ```
 
-公开 API：`withPage`、`getStats`。继承类**只放通用、可跨业务复用的方法**；具体站点点击流、账号流程仍放在各自业务 Service。
+公开 API：`withPage`、`createSession`、`getStats`。会话用 `session.close()` 关掉。继承类**只放通用、可跨业务复用的方法**；具体站点点击流、账号流程仍放在各自业务 Service。
 
 ---
 
 ## 用法
+
+### 单次任务：`withPage`
 
 ```ts
 const proxy = {
@@ -191,18 +193,57 @@ const cookies = await services.browser.withPage(
 );
 ```
 
+### 长期持有：`createSession`
+
+跨多次业务调用复用同一会话时用。`createSession` 返回 `BrowserSession`，对外是 `page`、`ensurePage()` 和 `close()`。
+
+用完由调用方自己 `session.close()`，业务 `onDestroy` 里直接写即可，不经过 `services` 代理。不调用就一直占着名额，`idleTimeout` 也不会开始算。Page 关掉不会代劳。进程退出时，浏览器 Service 会等 `session.close()` 和还在执行的 `withPage` 结束，再关 Browser，不会主动拆掉已经交出去的会话。
+
+```ts
+export default class AccountService extends Service {
+  private session!: BrowserSession;
+
+  protected override async onInit() {
+    this.session = await services.browser.createSession({
+      proxy: { host: '1.2.3.4', port: 8080 },
+    });
+  }
+
+  async dig() {
+    const page = await this.session.ensurePage();
+    await page.goto('https://example.com');
+  }
+
+  protected override async onDestroy() {
+    await this.session.close();
+  }
+}
+```
+
+每次操作用 `ensurePage()` 的返回值，不要沿用之前取出的 Page。Context 用 `page.context()`。
+
+- Page 还在：直接返回
+- 只是 Page 关了：在原 Context 里新开一页。代理和 Cookie 还在；新页是空白页，自己 `goto`
+- Context 或 Browser 没了：按这次 `createSession` 的选项重建，并发名额不变。运行中后来写入的 Cookie 会丢掉，只重新套上当时传入的 `cookies`
+- 已 `close()`：抛错
+
+名额占到 `close()` 为止，不因为 Page 关掉而释放。
+
 `WithPageOptions`：`proxy`（本包简化结构）、`cookies`（创建后再 `addCookies`），以及 Patchright `BrowserContextOptions` 其余字段（会覆盖 Service 级默认）。
 
 ### 行为说明
 
-| API             | 作用                                                          |
-| --------------- | ------------------------------------------------------------- |
-| `onInit`        | 首次用到 Service 时 `chromium.launch`                         |
-| `withPage`      | `newContext({ proxy })` → `newPage` → 回调 → **关闭 Context** |
-| `getStats`      | `{ active, waiting, connected }` 并发与连接状态               |
-| `idleTimeout`   | 空闲回收 Browser（省内存）；下次 `withPage` 自动再启          |
-| `maxConcurrent` | 同时 `withPage` 上限；超出排队                                |
-| `onDestroy`     | 关 Browser；超时强杀进程                                      |
+| API             | 作用                                             |
+| --------------- | ------------------------------------------------ |
+| `onInit`        | 首次用到 Service 时 `chromium.launch`            |
+| `withPage`      | 单次：`createSession` → 回调 → `session.close()` |
+| `createSession` | 返回 `BrowserSession`；占并发名额直到 `close()`  |
+| `ensurePage`    | 同一会话内重建已关闭的 Page；名额不变            |
+| `session.close` | 调用方主动关闭并释放名额；可写在业务 `onDestroy` |
+| `getStats`      | `{ active, waiting, connected }` 并发与连接状态  |
+| `idleTimeout`   | 无进行中会话时回收 Browser；下次自动再启         |
+| `maxConcurrent` | 同时会话上限；超出排队                           |
+| `onDestroy`     | 等会话和 `withPage` 结束后再关 Browser；超时强杀 |
 
 代理：`proxy.server`，或 `proxy.host` + `proxy.port`（可用 `protocol`，默认 `http`；SOCKS 写 `socks5`）；账密写在 `proxy.username` / `proxy.password`。
 
@@ -223,7 +264,7 @@ const cookies = await services.browser.withPage(
 | `defaultTimeout` | Context 默认超时（`DurationInput`）                                                                   | `'2 minutes'`  |
 | `closeTimeout`   | 关闭 Browser/Context 等待上限                                                                         | `'10 seconds'` |
 | `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                                               | —              |
-| `maxConcurrent`  | 同时 `withPage` 上限；超出排队；不传则不限制                                                          | —              |
+| `maxConcurrent`  | 同时会话上限（含 `createSession`）；超出排队；不传则不限制                                            | —              |
 | `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后 | —              |
 | `logger`         | **必填**，`Logger` 实例                                                                               | —              |
 | `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                         | —              |

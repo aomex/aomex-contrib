@@ -1,5 +1,6 @@
 export { createPatchrightService } from './patchright.service';
 export type { PatchrightService, PatchrightServiceCtor } from './patchright.service';
+export { BrowserSession } from './session';
 export {
   sanitizeUserDataDirName,
   mergeProxy,

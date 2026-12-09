@@ -5,15 +5,17 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready:
     '[Patchright] Przeglądarka nie jest gotowa lub połączenie zostało przerwane',
-  close_browser_timeout: 'Przekroczono czas zamykania przeglądarki',
+  close_browser_timeout: '[Patchright] Przekroczono czas zamykania przeglądarki',
   close_browser_failed:
     '[Patchright] Zamknięcie nie powiodło się, wymuszone zakończenie: {{message}}',
   force_kill_browser:
     '[Patchright] Proces Chromium został wymuszenie zakończony, pid={{pid}}',
   force_kill_failed: '[Patchright] Wymuszone zakończenie nie powiodło się: {{message}}',
-  close_context_timeout: 'Przekroczono czas zamykania Context',
+  close_context_timeout: '[Patchright] Przekroczono czas zamykania Context',
   close_context_failed: '[Patchright] Nie udało się zamknąć Context: {{message}}',
-  xvfb_exited: 'Xvfb zakończył działanie, code={{code}}',
-  xvfb_start_failed: 'Nie udało się uruchomić Xvfb',
-  max_concurrent_invalid: 'maxConcurrent musi być liczbą całkowitą >= 1',
+  xvfb_exited: '[Patchright] Xvfb zakończył działanie, code={{code}}',
+  xvfb_start_failed: '[Patchright] Nie udało się uruchomić Xvfb',
+  max_concurrent_invalid: '[Patchright] maxConcurrent musi być liczbą całkowitą >= 1',
+  session_unknown: '[Patchright] nieznana lub już zamknięta sesja',
+  session_ended: '[Patchright] sesja została zamknięta',
 });

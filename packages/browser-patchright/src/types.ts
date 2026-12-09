@@ -7,7 +7,7 @@ export type PatchrightPage = Page;
 
 /** `getStats()` 返回值 */
 export type PatchrightServiceStats = {
-  /** 进行中的 `withPage` 数量 */
+  /** 进行中的会话数（`withPage` / 未关闭的 `createSession`） */
   active: number;
   /** 因 `maxConcurrent` 排队中的数量 */
   waiting: number;
@@ -42,7 +42,7 @@ export type BrowserProxy =
     });
 
 /**
- * 单次 `withPage` 选项。
+ * `withPage` / `createSession` 的 Context 选项。
  * 除 `proxy` / `cookies` 外，其余字段与 Patchright `BrowserContextOptions` 对齐，会覆盖 Service 级默认。
  */
 export type WithPageOptions = {
@@ -88,21 +88,21 @@ export type CreatePatchrightServiceOptions = {
   /** 关闭 Browser / Context 的等待上限。默认值：`10 seconds` */
   closeTimeout?: DurationInput;
   /**
-   * 空闲回收：无进行中的 `withPage` 达到该时长后关闭 Browser，降低常驻内存/句柄占用。
-   * 关闭不等于停用——之后再有 `withPage` 会自动重新 launch，无需手动启动。
-   * 关与开互斥；有任务时不会关。不传则常驻到 `onDestroy`。
+   * 空闲回收：无进行中的会话（`withPage` / 未关闭的 `createSession`）达到该时长后关闭 Browser，降低常驻内存/句柄占用。
+   * 关闭不等于停用——之后再有会话会自动重新 launch，无需手动启动。
+   * 关与开互斥；有会话时不会关。不传则常驻到 `onDestroy`。
    * 例：`'5 minutes'` / `300_000`
    */
   idleTimeout?: DurationInput;
   /**
-   * 同时进行的 `withPage` 上限；超出则排队等待。
+   * 同时进行的会话上限（`withPage` 与未关闭的 `createSession`）；超出则排队等待。
    * 不传则不限制。
    */
   maxConcurrent?: number;
   /**
    * 追加传给 `chromium.launch` 的选项。`args` 会追加在内置默认 args 之后。
    * `channel` 固定为 `'chrome'`（需镜像已 `patchright install chrome`）。
-   * `headless` 用顶层字段；`proxy` 走 `withPage`。
+   * `headless` 用顶层字段；`proxy` 走 `withPage` / `createSession`。
    * `handleSIGINT` / `handleSIGTERM` / `handleSIGHUP` 固定为 `false`，进程信号交给 aomex 关停，
    * 避免 Patchright 抢先关掉浏览器。
    */

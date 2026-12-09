@@ -4,13 +4,15 @@ import { zh } from './zh-cn';
 /** km-KH */
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Patchright] កម្មវិធីរុករកមិនទាន់រួចរាល់ ឬការតភ្ជាប់បានផ្តាច់',
-  close_browser_timeout: 'អស់ពេលពេលបិទកម្មវិធីរុករក',
+  close_browser_timeout: '[Patchright] អស់ពេលពេលបិទកម្មវិធីរុករក',
   close_browser_failed: '[Patchright] បិទមិនបាន កំពុងបង្ខំបញ្ឈប់៖ {{message}}',
   force_kill_browser: '[Patchright] បានបង្ខំបញ្ឈប់ដំណើរការ Chromium pid={{pid}}',
   force_kill_failed: '[Patchright] ការបង្ខំបញ្ឈប់បរាជ័យ៖ {{message}}',
-  close_context_timeout: 'អស់ពេលពេលបិទ Context',
+  close_context_timeout: '[Patchright] អស់ពេលពេលបិទ Context',
   close_context_failed: '[Patchright] បិទ Context មិនបាន៖ {{message}}',
-  xvfb_exited: 'Xvfb បានចេញ code={{code}}',
-  xvfb_start_failed: 'ចាប់ផ្តើម Xvfb មិនបាន',
-  max_concurrent_invalid: 'maxConcurrent ត្រូវតែជាចំនួនគត់ >= 1',
+  xvfb_exited: '[Patchright] Xvfb បានចេញ code={{code}}',
+  xvfb_start_failed: '[Patchright] ចាប់ផ្តើម Xvfb មិនបាន',
+  max_concurrent_invalid: '[Patchright] maxConcurrent ត្រូវតែជាចំនួនគត់ >= 1',
+  session_unknown: '[Patchright] សម័យមិនស្គាល់ ឬបានបិទរួចហើយ',
+  session_ended: '[Patchright] សម័យត្រូវបានបិទ',
 });

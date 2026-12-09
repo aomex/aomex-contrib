@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type BrowserContext } from 'patchright';
 import { i18n } from './i18n';
+import { BrowserSession } from './session';
 import type {
   CreatePatchrightServiceOptions,
   PatchrightPage,
@@ -30,10 +31,18 @@ const DEFAULT_LAUNCH_ARGS = [
 
 /** `createPatchrightService` 返回类的实例公开 API */
 export type PatchrightService = Service & {
+  /**
+   * 长期持有：返回 `BrowserSession`。用 `ensurePage()` 取可用 Page。
+   * 占 `maxConcurrent` 名额，并阻止 `idleTimeout` 回收 Browser，直到 `session.close()`。
+   * 业务 `onDestroy` 里直接 `session.close()`，不经过 `services` 代理。
+   */
+  createSession(opts?: WithPageOptions): Promise<BrowserSession>;
+  /** 单次任务：内部 `createSession`，结束时 `session.close()`，不关 Browser。 */
   withPage<T>(
     opts: WithPageOptions,
     onHandle: (page: PatchrightPage, context: BrowserContext) => Promise<T>,
   ): Promise<T>;
+  /** 当前并发占用与 Browser 连接状态 */
   getStats(): PatchrightServiceStats;
 };
 
@@ -43,11 +52,12 @@ export type PatchrightServiceCtor = new () => PatchrightService;
  * 创建 Patchright Browser Service 子类（底层为 [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright)）。
  *
  * - `onInit`：启动唯一 Chromium 进程
- * - `withPage`：每次新建带代理的 `BrowserContext` + `Page`，用完关闭 Context
+ * - `withPage`：单次任务，结束后自动关 Context
+ * - `createSession` / `session.close()`：长期持有。调用方用完自己 `close()`。`ensurePage` 在页面失效时重建
  * - `getStats`：并发占用与 Browser 连接状态
- * - `idleTimeout`：空闲且无进行中任务时关闭 Browser；下次 `withPage` 再启
- * - `maxConcurrent`：同时进行的 `withPage` 上限，超出排队
- * - `onDestroy`：关闭进程；超时则强杀
+ * - `idleTimeout`：空闲且无进行中会话时关闭 Browser；下次再启
+ * - `maxConcurrent`：同时会话上限，超出排队
+ * - `onDestroy`：等 `session.close()` 和进行中的 `withPage` 结束后再关 Browser；超时则强杀
  *
  * 站点点击流等业务逻辑请放在业务 Service，不要塞进本类。
  */
@@ -69,8 +79,10 @@ export function createPatchrightService(
 
   return class PatchrightService extends Service {
     protected _browser: Browser | null = null;
-    /** 进行中的 `withPage` 数量；>0 时禁止 idle 关闭 */
+    /** 进行中的会话数（含未 close 的 createSession）；>0 时禁止 idle 关闭 */
     protected _active = 0;
+    /** 尚未 `close()` 的句柄 */
+    protected _sessions = new Set<BrowserSession>();
     /** `maxConcurrent` 排队等待者 */
     protected _waiters: Array<() => void> = [];
     protected _idleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -78,6 +90,8 @@ export function createPatchrightService(
     protected _mutex: Promise<unknown> = Promise.resolve();
     /** 是否已调用 `onDestroy`；避免多次重复关闭 */
     protected _destroyed = false;
+    /** 关停时等租约结束 */
+    protected _drain: (() => void) | null = null;
 
     protected override async onInit(): Promise<void> {
       if (!headless) {
@@ -93,6 +107,7 @@ export function createPatchrightService(
       this._destroyed = true;
       this.clearIdleTimer();
       this.wakeAllWaiters();
+      await this.waitForLeases();
       await this.runExclusive(async () => {
         await this.closeBrowser();
       });
@@ -153,11 +168,27 @@ export function createPatchrightService(
       if (this._active === 0) {
         this.scheduleIdleClose();
       }
+      this.noteLeaseSettled();
     }
 
     protected wakeAllWaiters(): void {
       const waiters = this._waiters.splice(0);
       for (const wake of waiters) wake();
+    }
+
+    /** 等 `createSession` / `withPage` 的租约由调用方结束。关停时不主动关这些会话。 */
+    protected waitForLeases(): Promise<void> {
+      if (this._active === 0 && this._sessions.size === 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        this._drain = resolve;
+      });
+    }
+
+    protected noteLeaseSettled(): void {
+      if (!this._destroyed || this._active > 0 || this._sessions.size > 0) return;
+      const wake = this._drain;
+      this._drain = null;
+      wake?.();
     }
 
     /**
@@ -195,50 +226,83 @@ export function createPatchrightService(
       this._idleTimer.unref?.();
     }
 
-    /**
-     * 在已启动的 Browser 上开 Context/Page 执行任务；结束后关闭 Page+Context，**不**关 Browser。
-     * （若配置了 `idleTimeout` 且随后空闲，会异步关闭 Browser）
-     */
+    protected async openContext(pageOpts: WithPageOptions): Promise<BrowserContext> {
+      const browser = await this.ensureBrowser();
+      const { proxy: proxyOpt, cookies, ...contextOpts } = pageOpts;
+      const proxy = toPatchrightProxy(proxyOpt);
+
+      const context = await browser.newContext({
+        viewport,
+        ignoreHTTPSErrors: true,
+        ...(locale ? { locale } : null),
+        ...(timezoneId ? { timezoneId } : null),
+        ...(opts.userAgent ? { userAgent: opts.userAgent } : null),
+        ...contextOpts,
+        ...(proxy ? { proxy } : null),
+      });
+
+      context.setDefaultTimeout(defaultTimeoutMs);
+      context.setDefaultNavigationTimeout(defaultTimeoutMs);
+
+      if (cookies?.length) {
+        await context.addCookies(cookies);
+      }
+      return context;
+    }
+
+    async createSession(pageOpts: WithPageOptions = {}): Promise<BrowserSession> {
+      await this.acquireSlot();
+      /** 已创建但尚未登记的 Context；失败时由本方法关掉 */
+      let context: BrowserContext | undefined;
+      try {
+        context = await this.openContext(pageOpts);
+        const page = await context.newPage();
+        let session!: BrowserSession;
+        session = new BrowserSession({
+          page,
+          context,
+          opts: pageOpts,
+          host: {
+            isBrowserConnected: () => !!this._browser?.isConnected(),
+            openContext: (opts) => this.openContext(opts),
+            closeContextQuietly: (ctx) => this.closeContextQuietly(ctx),
+            close: () => this.closeSession(session),
+          },
+        });
+        this._sessions.add(session);
+        context = undefined;
+        return session;
+      } catch (error) {
+        if (context) await this.closeContextQuietly(context);
+        this.releaseSlot();
+        throw error;
+      }
+    }
+
+    protected async closeSession(session: BrowserSession): Promise<void> {
+      if (!this._sessions.delete(session)) {
+        // 关停后，调用方再关已经关掉的会话则静默
+        if (this._destroyed) return;
+        this.warn(i18n.t('session_unknown'));
+        return;
+      }
+      session['end']();
+      await this.closeContextQuietly(session['context']());
+      this.releaseSlot();
+    }
+
     async withPage<T>(
       pageOpts: WithPageOptions,
       onHandle: (page: PatchrightPage, context: BrowserContext) => Promise<T>,
     ): Promise<T> {
-      await this.acquireSlot();
+      const session = await this.createSession(pageOpts);
       try {
-        const browser = await this.ensureBrowser();
-        const { proxy: proxyOpt, cookies, ...contextOpts } = pageOpts;
-        const proxy = toPatchrightProxy(proxyOpt);
-
-        const context = await browser.newContext({
-          viewport,
-          ignoreHTTPSErrors: true,
-          ...(locale ? { locale } : null),
-          ...(timezoneId ? { timezoneId } : null),
-          ...(opts.userAgent ? { userAgent: opts.userAgent } : null),
-          ...contextOpts,
-          ...(proxy ? { proxy } : null),
-        });
-
-        context.setDefaultTimeout(defaultTimeoutMs);
-        context.setDefaultNavigationTimeout(defaultTimeoutMs);
-
-        if (cookies?.length) {
-          await context.addCookies(cookies);
-        }
-
-        const page = await context.newPage();
-
-        try {
-          return await onHandle(page, context);
-        } finally {
-          await this.closeContextQuietly(context);
-        }
+        return await onHandle(session.page, session['context']());
       } finally {
-        this.releaseSlot();
+        await this.closeSession(session);
       }
     }
 
-    /** 当前并发占用与 Browser 连接状态 */
     getStats(): PatchrightServiceStats {
       return {
         active: this._active,
@@ -247,7 +311,7 @@ export function createPatchrightService(
       };
     }
 
-    /** 关闭 Browser，超时则强杀。调用方需已持有互斥（或确认无并发）。 */
+    /** 关闭 Browser；超时则强杀。会话须已由调用方结束。调用方需已持有互斥（或确认无并发）。 */
     protected async closeBrowser(): Promise<void> {
       const browser = this._browser;
       if (!browser) return;
