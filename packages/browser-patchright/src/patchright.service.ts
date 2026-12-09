@@ -1,12 +1,9 @@
-import { parseDuration, Service, sleep } from '@aomex/common';
+import { parseDuration, Service } from '@aomex/common';
 import { raceWithTimeout } from '@aomex/internal-tools';
-import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { chromium, type Browser, type BrowserContext } from 'patchright';
 import { i18n } from './i18n';
 import { BrowserSession } from './session';
+import { startVirtualDisplay, stopVirtualDisplay, type VirtualDisplay } from './xvfb';
 import type {
   CreatePatchrightServiceOptions,
   PatchrightPage,
@@ -92,13 +89,18 @@ export function createPatchrightService(
     protected _destroyed = false;
     /** 关停时等租约结束 */
     protected _drain: (() => void) | null = null;
+    /** 本进程独占的 Xvfb。有外部 `DISPLAY` 时保持 null。 */
+    protected _virtualDisplay: VirtualDisplay | null = null;
 
     protected override async onInit(): Promise<void> {
-      if (!headless) {
-        await this.ensureDisplay();
-      }
       await this.runExclusive(async () => {
-        this._browser = await this.launchBrowser();
+        try {
+          this._browser = await this.launchBrowser();
+        } catch (error) {
+          // onInit 失败时框架不调用 onDestroy，这里把已经拉起的 Xvfb 收掉。
+          this.releaseDisplay();
+          throw error;
+        }
       });
       this.scheduleIdleClose();
     }
@@ -111,6 +113,8 @@ export function createPatchrightService(
       await this.runExclusive(async () => {
         await this.closeBrowser();
       });
+      // 浏览器已经关掉，最后再收这一份 Xvfb。
+      this.releaseDisplay();
     }
 
     protected runExclusive<T>(fn: () => Promise<T>): Promise<T> {
@@ -123,11 +127,15 @@ export function createPatchrightService(
     }
 
     protected async launchBrowser(): Promise<Browser> {
-      const { args: extraArgs, ...launchRest } = opts.launch ?? {};
+      const { args: extraArgs, env: extraEnv, ...launchRest } = opts.launch ?? {};
+      const display = await this.prepareDisplay();
       return chromium.launch({
         ...launchRest,
         channel: 'chrome',
         headless,
+        env: display
+          ? { ...withDisplay(display), ...extraEnv, DISPLAY: display }
+          : extraEnv,
         // Patchright 默认在 SIGINT / SIGTERM / SIGHUP 里立刻关掉浏览器。
         // 这会赶在 aomex 排空请求、调用 onDestroy 之前打断进行中的 withPage，
         // 且与 browser.close() 叠成第二次 gracefullyClose，进程被直接 SIGKILL。
@@ -241,13 +249,19 @@ export function createPatchrightService(
         ...(proxy ? { proxy } : null),
       });
 
-      context.setDefaultTimeout(defaultTimeoutMs);
-      context.setDefaultNavigationTimeout(defaultTimeoutMs);
+      try {
+        context.setDefaultTimeout(defaultTimeoutMs);
+        context.setDefaultNavigationTimeout(defaultTimeoutMs);
 
-      if (cookies?.length) {
-        await context.addCookies(cookies);
+        if (cookies?.length) {
+          await context.addCookies(cookies);
+        }
+        return context;
+      } catch (error) {
+        // 失败发生在返回之前，调用方拿不到 Context，这里关掉以免挂在 Browser 上
+        await this.closeContextQuietly(context);
+        throw error;
       }
-      return context;
     }
 
     async createSession(pageOpts: WithPageOptions = {}): Promise<BrowserSession> {
@@ -346,50 +360,32 @@ export function createPatchrightService(
     }
 
     /**
-     * Linux 无头服务器上跑有界面 Chromium 时，若无 `DISPLAY` 则尝试启动 Xvfb。
-     * 需镜像已安装 `xvfb`。
+     * Linux、有头、且没有外部 `DISPLAY` 时，拉起本进程独占的 Xvfb。
+     * 返回要传给浏览器的显示号；沿用外部环境时返回 null。
+     * 屏幕用 `viewport`，否则 `1920×1080`（Chrome 会把真实尺寸报给页面）。
      */
-    protected async ensureDisplay(): Promise<void> {
-      if (process.env['DISPLAY'] || process.platform !== 'linux') return;
+    protected async prepareDisplay(): Promise<string | null> {
+      if (headless || process.platform !== 'linux') return null;
+      if (process.env['DISPLAY']) return null;
 
-      const XVFB_DISPLAY_NUM = 99;
-      const display = `:${XVFB_DISPLAY_NUM}`;
-      const socketPath = path.join(tmpdir(), '.X11-unix', `X${XVFB_DISPLAY_NUM}`);
-
-      if (existsSync(socketPath)) {
-        process.env['DISPLAY'] = display;
-        return;
+      const current = this._virtualDisplay;
+      if (current && current.proc.exitCode === null && current.proc.signalCode === null) {
+        return current.display;
+      }
+      if (current) {
+        this._virtualDisplay = null;
+        stopVirtualDisplay(current);
       }
 
-      const { width, height } = viewport ?? XVFB_FALLBACK_SIZE;
-      const xvfb = spawn(
-        'Xvfb',
-        [display, '-screen', '0', `${width}x${height}x24`, '-nolisten', 'tcp'],
-        { stdio: 'ignore' },
-      );
+      const size = viewport ?? XVFB_FALLBACK_SIZE;
+      this._virtualDisplay = await startVirtualDisplay(size);
+      return this._virtualDisplay.display;
+    }
 
-      await new Promise<void>((resolve, reject) => {
-        xvfb.once('error', reject);
-        xvfb.once('exit', (code) => {
-          if (code !== null && code !== 0) {
-            reject(new Error(i18n.t('xvfb_exited', { code: String(code) })));
-          }
-        });
-
-        const waitReady = async () => {
-          for (let i = 0; i < 40; i++) {
-            if (existsSync(socketPath)) {
-              process.env['DISPLAY'] = display;
-              resolve();
-              return;
-            }
-            await sleep(50);
-          }
-          reject(new Error(i18n.t('xvfb_start_failed')));
-        };
-
-        void waitReady();
-      });
+    protected releaseDisplay(): void {
+      const current = this._virtualDisplay;
+      this._virtualDisplay = null;
+      if (current) stopVirtualDisplay(current);
     }
 
     protected forceKillBrowser(browser: Browser): void {
@@ -429,4 +425,14 @@ export function createPatchrightService(
       }
     }
   };
+}
+
+/** Playwright 的 `env` 会替换整个环境，不能只传 `DISPLAY`。 */
+function withDisplay(display: string): { [key: string]: string } {
+  const env: { [key: string]: string } = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined) env[key] = value;
+  }
+  env['DISPLAY'] = display;
+  return env;
 }

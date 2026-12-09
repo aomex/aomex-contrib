@@ -10,8 +10,9 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] 強制終了に失敗しました：{{message}}',
   close_context_timeout: '[Patchright] Context の終了がタイムアウトしました',
   close_context_failed: '[Patchright] Context の終了に失敗しました：{{message}}',
-  xvfb_exited: '[Patchright] Xvfb が終了しました。code={{code}}',
   xvfb_start_failed: '[Patchright] Xvfb の起動に失敗しました',
+  xvfb_missing_command:
+    '[Patchright] {{command}} が見つかりません。xvfb をインストールしてください',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent は 1 以上の整数である必要があります',
   session_unknown: '[Patchright] 不明、またはすでに閉じられたセッション',

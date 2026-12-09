@@ -11,8 +11,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] Behartutako amaierak huts egin du: {{message}}',
   close_context_timeout: '[Patchright] Denbora agortu da Context ixtean',
   close_context_failed: '[Patchright] Ezin izan da Context itxi: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb amaitu da, code={{code}}',
   xvfb_start_failed: '[Patchright] Ezin izan da Xvfb abiarazi',
+  xvfb_missing_command: '[Patchright] {{command}} ez da aurkitu. Instalatu xvfb',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent >= 1 den zenbaki oso bat izan behar da',
   session_unknown: '[Patchright] saio ezezaguna edo dagoeneko itxia',

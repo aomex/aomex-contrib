@@ -103,6 +103,24 @@ test('getStats 返回并发与连接状态', async () => {
   await Promise.all([first, second]);
 });
 
+test('onInit 启动失败时关掉已经拉起的 Xvfb', async () => {
+  const Ctor = createPatchrightService({ logger, headless: true });
+  const release = vi.spyOn(
+    Ctor.prototype as unknown as { releaseDisplay(): void },
+    'releaseDisplay',
+  );
+  stubLaunchBrowser(Ctor, async () => {
+    throw new Error('launch failed');
+  });
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await expect(services.browser.getStats()).rejects.toThrow('launch failed');
+  expect(release).toHaveBeenCalledTimes(1);
+});
+
 test('onInit 启动 Browser；多次 withPage 只 launch 一次', async () => {
   const launched: Browser[] = [];
   const Ctor = createPatchrightService({ logger, headless: true });
@@ -369,6 +387,44 @@ test('createSession 创建中途失败时关闭 Context 并释放名额', async 
   expect(await services.browser.getStats()).toMatchObject({ active: 0, waiting: 0 });
 });
 
+const sampleCookie = {
+  name: 'sid',
+  value: '1',
+  domain: 'example.com',
+  path: '/',
+  expires: -1,
+  httpOnly: false,
+  secure: false,
+  sameSite: 'Lax' as const,
+};
+
+test('addCookies 失败时关闭 Context 并释放名额', async () => {
+  const contextClose = vi.fn(async () => {});
+  const Ctor = createPatchrightService({ logger, headless: true });
+  stubLaunchBrowser(Ctor, async () =>
+    mockBrowser({
+      newContext: async () => {
+        const ctx = mockContext();
+        (ctx as unknown as { close: typeof contextClose }).close = contextClose;
+        (ctx.addCookies as ReturnType<typeof vi.fn>).mockRejectedValue(
+          new Error('bad cookies'),
+        );
+        return ctx;
+      },
+    }),
+  );
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await expect(
+    services.browser.createSession({ cookies: [sampleCookie] }),
+  ).rejects.toThrow('bad cookies');
+  expect(contextClose).toHaveBeenCalledTimes(1);
+  expect(await services.browser.getStats()).toMatchObject({ active: 0, waiting: 0 });
+});
+
 test('createSession 持有期间不会被 idleTimeout 关掉', async () => {
   const closed: Browser[] = [];
   const Ctor = createPatchrightService({ logger, headless: true, idleTimeout: 40 });
@@ -572,6 +628,34 @@ test('Context 关闭后 ensurePage 按原选项重建', async () => {
       proxy: { server: 'http://1.2.3.4:8080' },
     }),
   );
+  await session.close();
+});
+
+test('ensurePage 重建时 addCookies 失败会关闭新建的 Context', async () => {
+  const made: Array<ReturnType<typeof freshContext>> = [];
+  const newContext = vi.fn(async () => {
+    const next = freshContext();
+    if (made.length > 0) {
+      (next.context.addCookies as ReturnType<typeof vi.fn>).mockRejectedValue(
+        new Error('bad cookies'),
+      );
+    }
+    made.push(next);
+    return next.context;
+  });
+  const Ctor = createPatchrightService({ logger, headless: true });
+  stubLaunchBrowser(Ctor, async () => mockBrowser({ newContext }));
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  const session = await services.browser.createSession({ cookies: [sampleCookie] });
+  made[0]?.context.emitClose();
+  await expect(session.ensurePage()).rejects.toThrow('bad cookies');
+  expect(made[1]?.context.close).toHaveBeenCalledTimes(1);
+  expect(made[0]?.context.close).not.toHaveBeenCalled();
+  expect(await services.browser.getStats()).toMatchObject({ active: 1 });
   await session.close();
 });
 

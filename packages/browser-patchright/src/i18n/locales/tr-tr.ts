@@ -11,8 +11,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] Zorla sonlandırma başarısız: {{message}}',
   close_context_timeout: '[Patchright] Context kapatılırken zaman aşımı',
   close_context_failed: '[Patchright] Context kapatılamadı: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb çıktı, code={{code}}',
   xvfb_start_failed: '[Patchright] Xvfb başlatılamadı',
+  xvfb_missing_command: '[Patchright] {{command}} bulunamadı. xvfb kurun',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent 1 veya daha büyük bir tam sayı olmalıdır',
   session_unknown: '[Patchright] bilinmeyen veya zaten kapatılmış oturum',

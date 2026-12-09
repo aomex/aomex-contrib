@@ -10,8 +10,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] നിർബന്ധിത നിർത്തൽ പരാജയപ്പെട്ടു: {{message}}',
   close_context_timeout: '[Patchright] Context അടയ്ക്കുമ്പോൾ സമയം കഴിഞ്ഞു',
   close_context_failed: '[Patchright] Context അടയ്ക്കൽ പരാജയപ്പെട്ടു: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb അവസാനിച്ചു, code={{code}}',
   xvfb_start_failed: '[Patchright] Xvfb ആരംഭിക്കാനായില്ല',
+  xvfb_missing_command: '[Patchright] {{command}} കണ്ടെത്തിയില്ല. xvfb ഇൻസ്റ്റാൾ ചെയ്യുക',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent 1 അല്ലെങ്കിൽ അതിലധികം ഒരു പൂർണ്ണസംഖ്യയായിരിക്കണം',
   session_unknown: '[Patchright] അജ്ഞാതമായ അല്ലെങ്കിൽ ഇതിനകം അടച്ച സെഷൻ',

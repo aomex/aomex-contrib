@@ -13,8 +13,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] Theip ar an múchadh éigeantach: {{message}}',
   close_context_timeout: '[Patchright] Cuireadh teorainn ama le Context a dhúnadh',
   close_context_failed: '[Patchright] Theip ar Context a dhúnadh: {{message}}',
-  xvfb_exited: '[Patchright] D’éirigh Xvfb as, code={{code}}',
   xvfb_start_failed: '[Patchright] Theip ar Xvfb a thosú',
+  xvfb_missing_command: '[Patchright] Ní bhfuarthas {{command}}. Suiteáil xvfb',
   max_concurrent_invalid:
     '[Patchright] Caithfidh maxConcurrent a bheith ina slánuimhir >= 1',
   session_unknown: '[Patchright] seisiún anaithnid nó dúnta cheana',

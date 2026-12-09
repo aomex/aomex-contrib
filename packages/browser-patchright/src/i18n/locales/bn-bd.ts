@@ -10,8 +10,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] জোর করে বন্ধ করা যায়নি: {{message}}',
   close_context_timeout: '[Patchright] Context বন্ধ করতে সময় শেষ',
   close_context_failed: '[Patchright] Context বন্ধ করা যায়নি: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb বন্ধ হয়েছে, code={{code}}',
   xvfb_start_failed: '[Patchright] Xvfb চালু করা যায়নি',
+  xvfb_missing_command: '[Patchright] {{command}} পাওয়া যায়নি। xvfb ইনস্টল করুন',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent অবশ্যই 1 বা তার বেশি একটি পূর্ণসংখ্যা হতে হবে',
   session_unknown: '[Patchright] অজানা বা ইতিমধ্যে বন্ধ সেশন',

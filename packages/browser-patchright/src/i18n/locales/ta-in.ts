@@ -11,8 +11,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] கட்டாய நிறுத்தம் தோல்வி: {{message}}',
   close_context_timeout: '[Patchright] Context மூடும்போது நேரம் முடிந்தது',
   close_context_failed: '[Patchright] Context மூடுதல் தோல்வி: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb வெளியேறியது, code={{code}}',
   xvfb_start_failed: '[Patchright] Xvfb தொடங்க முடியவில்லை',
+  xvfb_missing_command: '[Patchright] {{command}} கிடைக்கவில்லை. xvfb நிறுவவும்',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent 1 அல்லது அதற்கு மேற்பட்ட முழு எண்ணாக இருக்க வேண்டும்',
   session_unknown: '[Patchright] தெரியாத அல்லது ஏற்கனவே மூடப்பட்ட அமர்வு',

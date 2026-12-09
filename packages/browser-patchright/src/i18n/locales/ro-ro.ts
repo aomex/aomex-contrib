@@ -11,8 +11,8 @@ export default I18n.satisfies(zh).define({
   force_kill_failed: '[Patchright] Oprirea forțată a eșuat: {{message}}',
   close_context_timeout: '[Patchright] Timpul a expirat la închiderea Context',
   close_context_failed: '[Patchright] Închiderea Context a eșuat: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb s-a închis, code={{code}}',
   xvfb_start_failed: '[Patchright] Pornirea Xvfb a eșuat',
+  xvfb_missing_command: '[Patchright] {{command}} nu a fost găsit. Instalați xvfb',
   max_concurrent_invalid:
     '[Patchright] maxConcurrent trebuie să fie un număr întreg >= 1',
   session_unknown: '[Patchright] sesiune necunoscută sau deja închisă',

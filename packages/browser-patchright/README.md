@@ -67,6 +67,14 @@ services:
 
 ### Docker：有界面（可选，反检测更强）
 
+默认 `headless: true`，不用装 Xvfb。
+
+`headless: false` 且进程在 **Linux、没有 `DISPLAY`** 时，本包为这个进程单独拉起一块 Xvfb，Chrome 仍按有头方式跑。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一块。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。
+
+屏幕用 `viewport`，没传则是 `1920×1080`。Chrome 会把这块真实分辨率报给页面。
+
+Debian / Ubuntu（本机，或官方 `node` 镜像）安装 `xvfb`：
+
 ```dockerfile
 FROM node:26
 
@@ -82,10 +90,14 @@ CMD ["node", "dist/index.js"]
 ```ts
 createPatchrightService({
   logger,
-  headless: false, // Linux 无 DISPLAY 时自动起 Xvfb
+  headless: false, // Linux 无 DISPLAY 时为本进程独占拉起 Xvfb
   // timezoneId / locale：与代理出口地区对齐
 });
 ```
+
+Arch Linux：`sudo pacman -S xorg-server-xvfb`。
+
+macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接 `headless: false` 即可，不用装 Xvfb。
 
 ---
 
@@ -255,19 +267,19 @@ export default class AccountService extends Service {
 
 `createPatchrightService({ ... })`：
 
-| 字段             | 说明                                                                                                  | 默认           |
-| ---------------- | ----------------------------------------------------------------------------------------------------- | -------------- |
-| `headless`       | 是否无头；`false` 时 Linux 无 DISPLAY 会自动起 Xvfb（需已安装）                                       | `true`         |
-| `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                                                        | `null`         |
-| `timezoneId`     | Context 时区；不传则用系统默认                                                                        | —              |
-| `locale`         | Context 语言；不传则用系统默认                                                                        | —              |
-| `defaultTimeout` | Context 默认超时（`DurationInput`）                                                                   | `'2 minutes'`  |
-| `closeTimeout`   | 关闭 Browser/Context 等待上限                                                                         | `'10 seconds'` |
-| `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                                               | —              |
-| `maxConcurrent`  | 同时会话上限（含 `createSession`）；超出排队；不传则不限制                                            | —              |
-| `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后 | —              |
-| `logger`         | **必填**，`Logger` 实例                                                                               | —              |
-| `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                         | —              |
+| 字段             | 说明                                                                                                                       | 默认           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时为本进程独占起 Xvfb（需 xvfb），在 onDestroy 最后关闭；屏幕为 viewport，否则 1920×1080 | `true`         |
+| `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                                                                             | `null`         |
+| `timezoneId`     | Context 时区；不传则用系统默认                                                                                             | —              |
+| `locale`         | Context 语言；不传则用系统默认                                                                                             | —              |
+| `defaultTimeout` | Context 默认超时（`DurationInput`）                                                                                        | `'2 minutes'`  |
+| `closeTimeout`   | 关闭 Browser/Context 等待上限                                                                                              | `'10 seconds'` |
+| `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                                                                    | —              |
+| `maxConcurrent`  | 同时会话上限（含 `createSession`）；超出排队；不传则不限制                                                                 | —              |
+| `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后                      | —              |
+| `logger`         | **必填**，`Logger` 实例                                                                                                    | —              |
+| `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                                              | —              |
 
 站点专用点击流放在**业务 Service**。
 

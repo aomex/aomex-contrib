@@ -14,8 +14,9 @@ export default I18n.satisfies(zh).define({
   close_context_timeout: '[Patchright] Zeitüberschreitung beim Schließen des Context',
   close_context_failed:
     '[Patchright] Context konnte nicht geschlossen werden: {{message}}',
-  xvfb_exited: '[Patchright] Xvfb wurde beendet, code={{code}}',
   xvfb_start_failed: '[Patchright] Xvfb konnte nicht gestartet werden',
+  xvfb_missing_command:
+    '[Patchright] {{command}} wurde nicht gefunden. Installieren Sie xvfb',
   max_concurrent_invalid: '[Patchright] maxConcurrent muss eine ganze Zahl >= 1 sein',
   session_unknown: '[Patchright] unbekannte oder bereits geschlossene Sitzung',
   session_ended: '[Patchright] Sitzung wurde geschlossen',
