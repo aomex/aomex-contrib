@@ -241,7 +241,41 @@ export default class AccountService extends Service {
 
 名额占到 `close()` 为止，不因为 Page 关掉而释放。
 
-`WithPageOptions`：`proxy`（本包简化结构）、`cookies`（创建后再 `addCookies`），以及 Patchright `BrowserContextOptions` 其余字段（会覆盖 Service 级默认）。
+`WithPageOptions`：`proxy`（本包简化结构）、`cookies`（创建后再 `addCookies`）、`bypassAntiDebug`（绕过页面反调试，见下），以及 Patchright `BrowserContextOptions` 其余字段（会覆盖 Service 级默认）。
+
+### 绕过反调试
+
+遇到页面反调试（反复 `debugger`、`console.clear` 刷屏、`console.log` getter / `toString` 陷阱等）时，在 `withPage` / `createSession` 里打开 `bypassAntiDebug`：创建 Context 后 `addInitScript` 注入绕过脚本（实现见 `@aomex-contrib/browser-common`，改编自 [Anti-Anti-Debug](https://github.com/Andrews54757/Anti-Anti-Debug)）。
+
+```ts
+await services.browser.withPage({ bypassAntiDebug: true }, async (page) => {
+  await page.goto('https://example.com');
+});
+
+// 或按项关闭：未写的项仍默认开，显式 false 关
+await services.browser.withPage(
+  { bypassAntiDebug: { consoleLog: false } },
+  async (page) => {
+    await page.goto('https://example.com');
+  },
+);
+```
+
+| 取值                              | 行为                                                       |
+| --------------------------------- | ---------------------------------------------------------- |
+| 不传 / `false`                    | 不注入（**默认**）                                         |
+| `true` / `{}`                     | 下列细项全开                                               |
+| `{ consoleClear?: boolean, ... }` | 未写的项默认开，显式 `false` 关；若全部为 `false` 则不注入 |
+
+| 细项            | 作用                                                            | 默认   |
+| --------------- | --------------------------------------------------------------- | ------ |
+| `consoleClear`  | 屏蔽 `console.clear`                                            | `true` |
+| `consoleTable`  | 屏蔽 `console.table`                                            | `true` |
+| `consoleLog`    | 过滤 log 参数中的 function / getter / `toString` / 性能探测数组 | `true` |
+| `debugger`      | 剥离 `Function` 构造源码里的 `debugger`，并打断死循环式注入     | `true` |
+| `iframeConsole` | iframe load 后把已改写的 `console` 同步进子 frame               | `true` |
+
+可能影响依赖正常 `console` 的站点，**默认不启用，按需打开**。
 
 ### 行为说明
 
@@ -280,6 +314,8 @@ export default class AccountService extends Service {
 | `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后                      | —              |
 | `logger`         | **必填**，`Logger` 实例                                                                                                    | —              |
 | `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                                              | —              |
+
+`withPage` / `createSession` 选项除 `proxy` / `cookies` 外，还可按需开启 `bypassAntiDebug`（见上文「绕过反调试」）。
 
 站点专用点击流放在**业务 Service**。
 

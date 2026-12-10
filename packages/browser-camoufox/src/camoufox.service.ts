@@ -2,6 +2,10 @@ import { parseDuration, Service } from '@aomex/common';
 import { raceWithTimeout } from '@aomex/internal-tools';
 import { Camoufox, NewContext } from 'camoufox';
 import type { Browser, BrowserContext } from 'playwright-core';
+import {
+  buildBypassAntiDebugScript,
+  resolveBypassAntiDebug,
+} from '@aomex-contrib/browser-common';
 import { i18n } from './i18n';
 import { BrowserSession } from './session';
 import type {
@@ -45,7 +49,7 @@ export function createCamoufoxService(
   opts: CreateCamoufoxServiceOptions,
 ): CamoufoxServiceCtor {
   const headlessOpt = opts.headless ?? true;
-  const humanize = opts.humanize;
+  const humanize = opts.humanize ?? true;
   const defaultTimeoutMs = parseDuration(opts.defaultTimeout ?? '2 minutes');
   const closeTimeoutMs = parseDuration(opts.closeTimeout ?? '10 seconds');
   const idleTimeoutMs = parseDuration(opts.idleTimeout);
@@ -107,7 +111,7 @@ export function createCamoufoxService(
         // 有本包拉起的显示时仍是有头，但把显示号交给 Camoufox，避免它再起一份并使用 setpriv。
         headless: resolveCamoufoxHeadless(headlessOpt),
         ...(display ? { virtual_display: display } : null),
-        ...(humanize !== undefined ? { humanize } : null),
+        humanize,
         handleSIGINT: false,
         handleSIGTERM: false,
         handleSIGHUP: false,
@@ -229,6 +233,11 @@ export function createCamoufoxService(
       try {
         context.setDefaultTimeout(defaultTimeoutMs);
         context.setDefaultNavigationTimeout(defaultTimeoutMs);
+
+        const bypassAntiDebug = resolveBypassAntiDebug(pageOpts.bypassAntiDebug);
+        if (bypassAntiDebug) {
+          await context.addInitScript(buildBypassAntiDebugScript(bypassAntiDebug));
+        }
 
         if (pageOpts.cookies?.length) {
           await context.addCookies(pageOpts.cookies);

@@ -1,6 +1,12 @@
+import type {
+  BrowserProxy,
+  BypassAntiDebugFeatures,
+} from '@aomex-contrib/browser-common';
 import type { DurationInput } from '@aomex/common';
 import type { Logger } from '@aomex/logger';
 import type { Cookie, Page } from 'playwright-core';
+
+export type { BrowserProxy, BypassAntiDebugFeatures };
 
 /** `withPage` 回调中的 Page */
 export type CamoufoxPage = Page;
@@ -15,32 +21,6 @@ export type CamoufoxServiceStats = {
   connected: boolean;
 };
 
-type BrowserProxyAuth = {
-  username?: string;
-  password?: string;
-};
-
-/** 代理：`server` 与 `host`+`port` 二选一 */
-export type BrowserProxy =
-  | (BrowserProxyAuth & {
-      /** 完整代理地址，如 `http://1.2.3.4:8080` / `socks5://...` */
-      server: string;
-      host?: never;
-      port?: never;
-      protocol?: never;
-    })
-  | (BrowserProxyAuth & {
-      /** 主机名或 IP；与 `port` 一起使用 */
-      host: string;
-      port: number;
-      /**
-       * 代理协议。也可写成 `socks5://`；最终会规范成 `scheme://`。
-       * 默认值：`http`
-       */
-      protocol?: 'http' | 'https' | 'socks4' | 'socks5' | (string & {});
-      server?: never;
-    });
-
 /**
  * 单次 / 会话选项。只暴露常用字段；指纹、时区、语言等由 Camoufox + geoip 处理。
  */
@@ -52,6 +32,12 @@ export type WithPageOptions = {
   proxy?: BrowserProxy;
   /** Context 创建后 `addCookies` */
   cookies?: Cookie[];
+  /**
+   * 绕过页面反调试。`true` / `{}` 开启全部能力；也可传对象，未写的项默认开，显式 `false` 关。
+   * 可能影响依赖正常 console 行为的站点，遇到反调试页时再开。
+   * 默认值：不启用
+   */
+  bypassAntiDebug?: boolean | BypassAntiDebugFeatures;
 };
 
 export type CreateCamoufoxServiceOptions = {
@@ -63,8 +49,8 @@ export type CreateCamoufoxServiceOptions = {
    */
   headless?: boolean;
   /**
-   * 人类化光标。`true` 或数字（单次移动秒数上限）。
-   * 默认值：不启用
+   * 人类化光标。`true` 或数字（单次移动秒数上限）；`false` 关闭。
+   * 默认值：`true`
    */
   humanize?: boolean | number;
   /** Context 默认超时（含导航）。默认值：`2 minutes` */

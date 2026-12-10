@@ -14,7 +14,7 @@ pnpm add @aomex-contrib/browser-camoufox camoufox playwright-core
 
 `playwright-core` 需满足 Camoufox peer（当前 `< 1.63`）。
 
-`pnpm add camoufox` 只装 Node 启动器，不含浏览器。`camoufox fetch` 用一次 GitHub API，取**当前这份 `camoufox` 配对并测试过的** Camoufox（改过的 Firefox）构建，下载后装进用户缓存。Linux 上是 `~/.cache/camoufox`，其它系统用 `camoufox path` 看实际目录。什么都没装上时，这条命令以非 0 退出。
+`pnpm add camoufox` 只装 Node 启动器，不含浏览器。`camoufox fetch` 用一次 GitHub API，取**当前这份** `camoufox` **配对并测试过的** Camoufox（改过的 Firefox）构建，下载后装进用户缓存。Linux 上是 `~/.cache/camoufox`，其它系统用 `camoufox path` 看实际目录。什么都没装上时，这条命令以非 0 退出。
 
 放进 `postinstall`，是让 `pnpm install`（含镜像构建）就把浏览器放好。漏掉的话，第一次启动浏览器时才会下载。共享 CI 上 GitHub API 容易被限流，设置 `GITHUB_TOKEN` 提高额度。GeoIP 库不在这次下载里，第一次按代理对齐地域时再取。
 
@@ -42,7 +42,7 @@ services:
 
 默认 `headless: true`，不用装 Xvfb。
 
-`headless: false` 且进程在 **Linux、没有 `DISPLAY`**（常见是 Docker / CI）时，本包为这个进程单独拉起一块 1×1 的 Xvfb，把显示号交给 Camoufox，浏览器仍按有头方式跑。页面上的分辨率由 Camoufox 按身份生成，不读这块屏的尺寸。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一份。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。
+`headless: false` 且进程在 **Linux、没有** `DISPLAY`（常见是 Docker / CI）时，本包为这个进程单独拉起一块 1×1 的 Xvfb，把显示号交给 Camoufox，浏览器仍按有头方式跑。页面上的分辨率由 Camoufox 按身份生成，不读这块屏的尺寸。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一份。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。
 
 Debian / Ubuntu（本机，或官方 `node` 镜像）安装 `xvfb`：
 
@@ -85,7 +85,6 @@ export default createCamoufoxService({
   logger: new Logger(),
   // idleTimeout: '5 minutes',
   // maxConcurrent: 3,
-  // humanize: true,
 });
 
 // src/services/index.ts
@@ -107,6 +106,9 @@ const html = await services.browser.withPage(
   {
     proxy: { host: '1.2.3.4', port: 8080, username: 'u', password: 'p' },
     cookies: savedCookies,
+    // 站点用 debugger / console 反调试时再开：
+    // bypassAntiDebug: true,
+    // bypassAntiDebug: { consoleLog: false },
   },
   async (page, context) => {
     await page.goto('https://example.com');
@@ -169,6 +171,40 @@ export default class AccountService extends Service {
 
 指纹 / 时区 / 语言 / UA **不要**在业务里乱设；有代理时交给 Camoufox。
 
+### 绕过反调试
+
+遇到页面反调试（反复 `debugger`、`console.clear` 刷屏、`console.log` getter / `toString` 陷阱等）时，在 `withPage` / `createSession` 里打开 `bypassAntiDebug`：创建 Context 后 `addInitScript` 注入绕过脚本（实现见 `@aomex-contrib/browser-common`，改编自 [Anti-Anti-Debug](https://github.com/Andrews54757/Anti-Anti-Debug)）。
+
+```ts
+await services.browser.withPage({ bypassAntiDebug: true }, async (page) => {
+  await page.goto('https://example.com');
+});
+
+// 或按项关闭：未写的项仍默认开，显式 false 关
+await services.browser.withPage(
+  { bypassAntiDebug: { consoleLog: false } },
+  async (page) => {
+    await page.goto('https://example.com');
+  },
+);
+```
+
+| 取值                              | 行为                                                       |
+| --------------------------------- | ---------------------------------------------------------- |
+| 不传 / `false`                    | 不注入（**默认**）                                         |
+| `true` / `{}`                     | 下列细项全开                                               |
+| `{ consoleClear?: boolean, ... }` | 未写的项默认开，显式 `false` 关；若全部为 `false` 则不注入 |
+
+| 细项            | 作用                                                            | 默认   |
+| --------------- | --------------------------------------------------------------- | ------ |
+| `consoleClear`  | 屏蔽 `console.clear`                                            | `true` |
+| `consoleTable`  | 屏蔽 `console.table`                                            | `true` |
+| `consoleLog`    | 过滤 log 参数中的 function / getter / `toString` / 性能探测数组 | `true` |
+| `debugger`      | 剥离 `Function` 构造源码里的 `debugger`，并打断死循环式注入     | `true` |
+| `iframeConsole` | iframe load 后把已改写的 `console` 同步进子 frame               | `true` |
+
+可能影响依赖正常 `console` 的站点，**默认不启用，按需打开**。
+
 ---
 
 ## 配置项
@@ -178,12 +214,20 @@ export default class AccountService extends Service {
 | 字段             | 说明                                                                                      | 默认           |
 | ---------------- | ----------------------------------------------------------------------------------------- | -------------- |
 | `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时本包独占起 1×1 Xvfb（需 xvfb），在 onDestroy 最后关闭 | `true`         |
-| `humanize`       | 人类化光标；`true` 或数字（秒）                                                           | —              |
+| `humanize`       | 人类化光标；`true` 或数字（秒）；`false` 关闭                                             | `true`         |
 | `defaultTimeout` | Context 默认超时                                                                          | `'2 minutes'`  |
 | `closeTimeout`   | 关闭 Browser / Context 等待上限                                                           | `'10 seconds'` |
 | `idleTimeout`    | 空闲回收 Browser                                                                          | —              |
 | `maxConcurrent`  | 同时会话上限                                                                              | —              |
 | `logger`         | **必填**                                                                                  | —              |
+
+`withPage` / `createSession` 选项：
+
+| 字段              | 说明                                               | 默认 |
+| ----------------- | -------------------------------------------------- | ---- |
+| `proxy`           | Context 代理；有代理时 Camoufox 按出口对齐地域指纹 | —    |
+| `cookies`         | Context 创建后 `addCookies`                        | —    |
+| `bypassAntiDebug` | 遇反调试时再开；取值与细项见上文「绕过反调试」     | —    |
 
 ---
 

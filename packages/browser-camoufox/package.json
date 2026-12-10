@@ -36,6 +36,7 @@
     "playwright-core": "^1.48.0 <1.63"
   },
   "dependencies": {
+    "@aomex-contrib/browser-common": "workspace:^",
     "@aomex/internal-tools": "^4.17.0"
   },
   "devDependencies": {

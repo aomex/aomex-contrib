@@ -52,6 +52,7 @@ function mockContext(page: Page = mockPage()): BrowserContext & { emitClose(): v
     setDefaultTimeout: vi.fn(),
     setDefaultNavigationTimeout: vi.fn(),
     addCookies: vi.fn(async () => {}),
+    addInitScript: vi.fn(async () => {}),
     newPage: vi.fn(async () => page),
     close: vi.fn(async () => {}),
     once(event: string, cb: () => void) {
@@ -125,7 +126,56 @@ test('withPage 走 NewContext；结束后关 Context', async () => {
       proxy: { server: 'http://1.2.3.4:8080', username: 'u', password: 'p' },
     }),
   );
+  expect(context.addInitScript).not.toHaveBeenCalled();
   expect(context.close).toHaveBeenCalled();
+});
+
+test('bypassAntiDebug: true 注入全部能力', async () => {
+  const context = mockContext();
+  NewContextMock.mockResolvedValue(context);
+  const Ctor = createCamoufoxService({ logger, headless: true });
+  stubLaunch(Ctor, async () => mockBrowser());
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage({ bypassAntiDebug: true }, async () => 'ok');
+
+  expect(context.addInitScript).toHaveBeenCalledTimes(1);
+  expect(context.addInitScript).toHaveBeenCalledWith(
+    expect.stringContaining('Prevented debugger'),
+  );
+  expect(context.addInitScript).toHaveBeenCalledWith(
+    expect.stringContaining('Prevented clear'),
+  );
+});
+
+test('bypassAntiDebug 对象模式可按项关闭', async () => {
+  const context = mockContext();
+  NewContextMock.mockResolvedValue(context);
+  const Ctor = createCamoufoxService({ logger, headless: true });
+  stubLaunch(Ctor, async () => mockBrowser());
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage(
+    {
+      bypassAntiDebug: {
+        consoleClear: false,
+        consoleTable: false,
+        consoleLog: false,
+        iframeConsole: false,
+      },
+    },
+    async () => 'ok',
+  );
+
+  const script = vi.mocked(context.addInitScript).mock.calls[0]?.[0];
+  expect(script).toContain('Prevented debugger');
+  expect(script).not.toContain('Prevented clear');
 });
 
 test('createSession 占名额；session.close 后释放', async () => {
@@ -182,7 +232,7 @@ test('idleTimeout 空闲后关 Browser，再次 withPage 会 relaunch', async ()
   expect(launched).toHaveLength(2);
 });
 
-test('launch 默认无头且关掉信号处理', async () => {
+test('launch 默认无头、开启 humanize，并关掉信号处理', async () => {
   CamoufoxMock.mockResolvedValue(mockBrowser());
   NewContextMock.mockResolvedValue(mockContext());
   const Ctor = createCamoufoxService({ logger, headless: true });
@@ -195,11 +245,25 @@ test('launch 默认无头且关掉信号处理', async () => {
   expect(CamoufoxMock).toHaveBeenCalledWith(
     expect.objectContaining({
       headless: true,
+      humanize: true,
       handleSIGINT: false,
       handleSIGTERM: false,
       handleSIGHUP: false,
     }),
   );
+});
+
+test('humanize: false 传给 Camoufox', async () => {
+  CamoufoxMock.mockResolvedValue(mockBrowser());
+  NewContextMock.mockResolvedValue(mockContext());
+  const Ctor = createCamoufoxService({ logger, headless: true, humanize: false });
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+  await services.browser.getStats();
+
+  expect(CamoufoxMock).toHaveBeenCalledWith(expect.objectContaining({ humanize: false }));
 });
 
 test('maxConcurrent 非法值抛错', () => {

@@ -2,6 +2,10 @@ import { parseDuration, Service } from '@aomex/common';
 import { raceWithTimeout } from '@aomex/internal-tools';
 import { chromium, type Browser, type BrowserContext } from 'patchright';
 import { i18n } from './i18n';
+import {
+  buildBypassAntiDebugScript,
+  resolveBypassAntiDebug,
+} from '@aomex-contrib/browser-common';
 import { BrowserSession } from './session';
 import { startVirtualDisplay, stopVirtualDisplay, type VirtualDisplay } from './xvfb';
 import type {
@@ -236,7 +240,12 @@ export function createPatchrightService(
 
     protected async openContext(pageOpts: WithPageOptions): Promise<BrowserContext> {
       const browser = await this.ensureBrowser();
-      const { proxy: proxyOpt, cookies, ...contextOpts } = pageOpts;
+      const {
+        proxy: proxyOpt,
+        cookies,
+        bypassAntiDebug: bypassAntiDebugOpt,
+        ...contextOpts
+      } = pageOpts;
       const proxy = toPatchrightProxy(proxyOpt);
 
       const context = await browser.newContext({
@@ -252,6 +261,11 @@ export function createPatchrightService(
       try {
         context.setDefaultTimeout(defaultTimeoutMs);
         context.setDefaultNavigationTimeout(defaultTimeoutMs);
+
+        const bypassAntiDebug = resolveBypassAntiDebug(bypassAntiDebugOpt);
+        if (bypassAntiDebug) {
+          await context.addInitScript(buildBypassAntiDebugScript(bypassAntiDebug));
+        }
 
         if (cookies?.length) {
           await context.addCookies(cookies);

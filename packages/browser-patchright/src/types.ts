@@ -1,6 +1,12 @@
+import type {
+  BrowserProxy,
+  BypassAntiDebugFeatures,
+} from '@aomex-contrib/browser-common';
 import type { DurationInput } from '@aomex/common';
 import type { Logger } from '@aomex/logger';
 import type { BrowserContextOptions, Cookie, LaunchOptions, Page } from 'patchright';
+
+export type { BrowserProxy, BypassAntiDebugFeatures };
 
 /** `withPage` 回调中的 Page */
 export type PatchrightPage = Page;
@@ -15,35 +21,9 @@ export type PatchrightServiceStats = {
   connected: boolean;
 };
 
-type BrowserProxyAuth = {
-  username?: string;
-  password?: string;
-};
-
-/** 代理：`server` 与 `host`+`port` 二选一 */
-export type BrowserProxy =
-  | (BrowserProxyAuth & {
-      /** 完整代理地址，如 `http://1.2.3.4:8080` / `socks5://...` */
-      server: string;
-      host?: never;
-      port?: never;
-      protocol?: never;
-    })
-  | (BrowserProxyAuth & {
-      /** 主机名或 IP；与 `port` 一起使用 */
-      host: string;
-      port: number;
-      /**
-       * 代理协议。也可写成 `socks5://`；最终会规范成 `scheme://`。
-       * 默认值：`http`
-       */
-      protocol?: 'http' | 'https' | 'socks4' | 'socks5' | (string & {});
-      server?: never;
-    });
-
 /**
  * `withPage` / `createSession` 的 Context 选项。
- * 除 `proxy` / `cookies` 外，其余字段与 Patchright `BrowserContextOptions` 对齐，会覆盖 Service 级默认。
+ * 除 `proxy` / `cookies` / `bypassAntiDebug` 外，其余字段与 Patchright `BrowserContextOptions` 对齐，会覆盖 Service 级默认。
  */
 export type WithPageOptions = {
   /**
@@ -56,6 +36,12 @@ export type WithPageOptions = {
    * 若同时传 `storageState`，两者都会生效（先还原 storageState，再追加 cookies）。
    */
   cookies?: Cookie[];
+  /**
+   * 绕过页面反调试。`true` / `{}` 开启全部能力；也可传对象，未写的项默认开，显式 `false` 关。
+   * 可能影响依赖正常 console 行为的站点，遇到反调试页时再开。
+   * 默认值：不启用
+   */
+  bypassAntiDebug?: boolean | BypassAntiDebugFeatures;
 } & Omit<BrowserContextOptions, 'proxy'>;
 
 export type PatchrightViewport = {

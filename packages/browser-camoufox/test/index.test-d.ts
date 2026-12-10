@@ -27,6 +27,9 @@ void service.withPage({}, async (page, context) => {
   return null;
 });
 
+void service.withPage({ bypassAntiDebug: true }, async () => null);
+void service.withPage({ bypassAntiDebug: { consoleLog: false } }, async () => null);
+
 void (async () => {
   const session = await service.createSession({});
   expectType<TypeEqual<BrowserSession, typeof session>>(true);

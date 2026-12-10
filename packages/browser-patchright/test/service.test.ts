@@ -50,6 +50,7 @@ function mockContext(page: Page = mockPage()): BrowserContext {
     setDefaultTimeout: vi.fn(),
     setDefaultNavigationTimeout: vi.fn(),
     addCookies: vi.fn(async () => {}),
+    addInitScript: vi.fn(async () => {}),
     newPage: vi.fn(async () => page),
     close: vi.fn(async () => {}),
     once: vi.fn(),
@@ -141,9 +142,11 @@ test('onInit 启动 Browser；多次 withPage 只 launch 一次', async () => {
 
 test('withPage 注入 proxy，结束后关闭 Context', async () => {
   const contextClose = vi.fn(async () => {});
+  let createdContext: BrowserContext | undefined;
   const newContext = vi.fn(async () => {
     const ctx = mockContext();
     (ctx as unknown as { close: typeof contextClose }).close = contextClose;
+    createdContext = ctx;
     return ctx;
   });
 
@@ -169,6 +172,7 @@ test('withPage 注入 proxy，结束后关闭 Context', async () => {
   );
 
   expect(result).toBe('ok');
+  expect(createdContext?.addInitScript).not.toHaveBeenCalled();
   expect(newContext).toHaveBeenCalledWith(
     expect.objectContaining({
       proxy: { server: 'http://1.2.3.4:8080', username: 'u', password: 'p' },
@@ -178,6 +182,41 @@ test('withPage 注入 proxy，结束后关闭 Context', async () => {
     }),
   );
   expect(contextClose).toHaveBeenCalled();
+});
+
+test('bypassAntiDebug 对象模式可按项关闭，且不传入 newContext', async () => {
+  let createdContext: BrowserContext | undefined;
+  const newContext = vi.fn(async () => {
+    const ctx = mockContext();
+    createdContext = ctx;
+    return ctx;
+  });
+
+  const Ctor = createPatchrightService({ logger, headless: true });
+  stubLaunchBrowser(Ctor, async () => mockBrowser({ newContext }));
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage(
+    {
+      bypassAntiDebug: {
+        consoleClear: false,
+        consoleTable: false,
+        consoleLog: false,
+        iframeConsole: false,
+      },
+    },
+    async () => 'ok',
+  );
+
+  expect(newContext).toHaveBeenCalledWith(
+    expect.not.objectContaining({ bypassAntiDebug: expect.anything() }),
+  );
+  const script = vi.mocked(createdContext!.addInitScript).mock.calls[0]?.[0];
+  expect(script).toContain('Prevented debugger');
+  expect(script).not.toContain('Prevented clear');
 });
 
 test('Browser 断开后 withPage 抛错', async () => {
@@ -560,6 +599,7 @@ function freshContext() {
     setDefaultTimeout: vi.fn(),
     setDefaultNavigationTimeout: vi.fn(),
     addCookies: vi.fn(async () => {}),
+    addInitScript: vi.fn(async () => {}),
     newPage: vi.fn(async () => {
       const page = mockPage() as Page & { emitClose(): void };
       pages.push(page);
