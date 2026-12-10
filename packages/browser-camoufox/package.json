@@ -1,0 +1,47 @@
+{
+  "name": "@aomex-contrib/browser-camoufox",
+  "version": "1.0.0",
+  "description": "基于 Camoufox 的浏览器服务",
+  "repository": "git@github.com:aomex/aomex-contrib.git",
+  "homepage": "https://aomex.js.org",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "prepublishOnly": "tsdown"
+  },
+  "types": "src/index.ts",
+  "exports": "./src/index.ts",
+  "files": [
+    "dist",
+    "package.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@aomex/common": "^4.17.0",
+    "@aomex/logger": "^4.17.0",
+    "camoufox": "^0.5.9",
+    "playwright-core": "^1.48.0 <1.63"
+  },
+  "dependencies": {
+    "@aomex/internal-tools": "^4.17.0"
+  },
+  "devDependencies": {
+    "@aomex/common": "^4.17.0",
+    "@aomex/logger": "^4.17.0",
+    "camoufox": "^0.5.9",
+    "playwright-core": "1.62.0"
+  }
+}

@@ -47,3 +47,4 @@ pnpm release            # 发布到 npm
 | 包                                                                                                   | Version                                                                | 说明                  |
 | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------- |
 | [`browser-patchright`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-patchright) | ![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-patchright) | Patchright 浏览器服务 |
+| [`browser-camoufox`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-camoufox)     | ![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-camoufox)   | Camoufox 浏览器服务   |

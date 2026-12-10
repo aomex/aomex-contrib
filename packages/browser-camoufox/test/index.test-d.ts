@@ -1,0 +1,47 @@
+import { expectType, type TypeEqual } from 'ts-expect';
+import type { Logger } from '@aomex/logger';
+import type { BrowserContext, Page } from 'playwright-core';
+import {
+  createCamoufoxService,
+  type BrowserProxy,
+  type BrowserSession,
+  type CamoufoxPage,
+  type CamoufoxService,
+} from '../src';
+
+declare const logger: Logger;
+
+const Ctor = createCamoufoxService({ logger });
+expectType<TypeEqual<CamoufoxService, InstanceType<typeof Ctor>>>(true);
+
+// @ts-expect-error logger 必填
+createCamoufoxService({});
+
+declare const service: CamoufoxService;
+
+void service.withPage({}, async (page, context) => {
+  expectType<TypeEqual<CamoufoxPage, typeof page>>(true);
+  expectType<TypeEqual<Page, typeof page>>(true);
+  expectType<TypeEqual<BrowserContext, typeof context>>(true);
+  await page.goto('https://example.com');
+  return null;
+});
+
+void (async () => {
+  const session = await service.createSession({});
+  expectType<TypeEqual<BrowserSession, typeof session>>(true);
+  expectType<TypeEqual<CamoufoxPage, typeof session.page>>(true);
+  const page = await session.ensurePage();
+  expectType<TypeEqual<CamoufoxPage, typeof page>>(true);
+  expectType<TypeEqual<Promise<void>, ReturnType<BrowserSession['close']>>>(true);
+  // @ts-expect-error Context 从 page.context() 取
+  session.context;
+  await session.close();
+  // @ts-expect-error 关闭只走 session.close()
+  service.closeSession;
+})();
+
+const byServer: BrowserProxy = { server: 'socks5://1.2.3.4:1080' };
+const byHost: BrowserProxy = { host: '1.2.3.4', port: 8080, protocol: 'socks5' };
+void byServer;
+void byHost;
