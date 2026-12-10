@@ -1,5 +1,11 @@
 # @aomex-contrib/browser-patchright
 
+## 2.1.0
+
+### Minor Changes
+
+- [`dd1f109`](https://github.com/aomex/aomex-contrib/commit/dd1f109c63abfd1b7b0267bfe0ed550e8ad9ab3c) Thanks [@geekact](https://github.com/geekact)! - 为每个 Page 挂上人类化光标 page.human
+
 ## 2.0.0
 
 ### Major Changes
