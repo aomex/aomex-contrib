@@ -1,5 +1,24 @@
 # @aomex-contrib/browser-patchright
 
+## 2.0.0
+
+### Major Changes
+
+- [`6c0995c`](https://github.com/aomex/aomex-contrib/commit/6c0995c4525cccd141c0e4adf3ee493983a37a64) Thanks [@geekact](https://github.com/geekact)! - 包名由 `@aomex-contrib/browser` 更名为 `@aomex-contrib/browser-patchright`
+
+### Minor Changes
+
+- [`b755040`](https://github.com/aomex/aomex-contrib/commit/b7550400feca23f2473e8eca69fbd07bed3c0794) Thanks [@geekact](https://github.com/geekact)! - 新增 `@aomex-contrib/browser-common`：抽出绕过反调试、`BrowserProxy` / `toPlaywrightProxy`、Xvfb 公共核与泛型 `BrowserSession`；`browser-camoufox` / `browser-patchright` 支持按需开启 `bypassAntiDebug`（默认关闭）
+
+- [`67480af`](https://github.com/aomex/aomex-contrib/commit/67480afae7ac62b8f8dfede27742c8d90cc0e2be) Thanks [@geekact](https://github.com/geekact)! - 新增 `createSession` / `session.close()`。`BrowserSession.ensurePage()` 在 Page 或 Context 失效时重建；`withPage` 改为基于同一租约实现
+
+- [`b5ede82`](https://github.com/aomex/aomex-contrib/commit/b5ede82d0c103fc3919128f3c35810b1f214e5ab) Thanks [@geekact](https://github.com/geekact)! - Linux 有头且无 DISPLAY 时改为每个进程独占 Xvfb，在 onDestroy 结束时关掉；启动失败时也会关掉，不再共用 `:99`
+
+### Patch Changes
+
+- Updated dependencies [[`b755040`](https://github.com/aomex/aomex-contrib/commit/b7550400feca23f2473e8eca69fbd07bed3c0794)]:
+  - @aomex-contrib/browser-common@0.2.0
+
 ## 1.0.2
 
 ### Patch Changes

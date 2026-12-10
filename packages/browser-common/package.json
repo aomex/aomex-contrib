@@ -1,6 +1,6 @@
 {
   "name": "@aomex-contrib/browser-common",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "浏览器服务公共能力（供 browser-camoufox / browser-patchright 使用）",
   "repository": "git@github.com:aomex/aomex-contrib.git",
   "homepage": "https://aomex.js.org",
