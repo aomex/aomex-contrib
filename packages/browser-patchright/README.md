@@ -277,6 +277,23 @@ await services.browser.withPage(
 
 可能影响依赖正常 `console` 的站点，**默认不启用，按需打开**。
 
+### 人类化光标
+
+每个 Page 都带 `page.human`，第一次访问时才创建。[myuri](https://github.com/JWriter20/Myuri) 负责移动、点击、输入和滚动。`page.mouse` 和 `locator.click` 保持原样。页面关闭时释放光标。`humanize` 用来传光标配置，例如固定 `seed`。不传则只按本机系统选 `os`。单次 `withPage` / `createSession` 再传 `humanize` 时，相同字段盖过 Service 上的配置，`ensurePage` 重建时沿用这一次的配置。
+
+```ts
+await services.browser.withPage({}, async (page) => {
+  await page.human.hover('#username');
+  await page.human.click('#username', { delay: 10 });
+  await page.human.type('#username', 'hello@example.com');
+  await page.human.scroll('#footer');
+});
+```
+
+参数位置和 `page.click`、`page.type`、`page.mouse.move`、`page.keyboard.type` 一致。`delay` 是按下到松开的毫秒数，不传则按人的按住时长取样，`0` 表示立刻松开。`timeout` 不传时跟 `defaultTimeout`（默认 2 分钟），`0` 表示不限制。`type` 不接受按键间隔，节奏由光标决定。`os` 跟随本机系统。
+
+不是这个 Service 创建的 Page，用 `createHumanCursor(page)` 自己拿光标，可以传 `{ seed }` 复现同一套节奏。
+
 ### 行为说明
 
 | API             | 作用                                             |
@@ -301,21 +318,22 @@ await services.browser.withPage(
 
 `createPatchrightService({ ... })`：
 
-| 字段             | 说明                                                                                                                       | 默认           |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时为本进程独占起 Xvfb（需 xvfb），在 onDestroy 最后关闭；屏幕为 viewport，否则 1920×1080 | `true`         |
-| `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                                                                             | `null`         |
-| `timezoneId`     | Context 时区；不传则用系统默认                                                                                             | —              |
-| `locale`         | Context 语言；不传则用系统默认                                                                                             | —              |
-| `defaultTimeout` | Context 默认超时（`DurationInput`）                                                                                        | `'2 minutes'`  |
-| `closeTimeout`   | 关闭 Browser/Context 等待上限                                                                                              | `'10 seconds'` |
-| `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                                                                    | —              |
-| `maxConcurrent`  | 同时会话上限（含 `createSession`）；超出排队；不传则不限制                                                                 | —              |
-| `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后                      | —              |
-| `logger`         | **必填**，`Logger` 实例                                                                                                    | —              |
-| `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                                              | —              |
+| 字段             | 说明                                                                                                                                            | 默认           |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时为本进程独占起 Xvfb（需 xvfb），在 onDestroy 最后关闭；屏幕为 viewport，否则 1920×1080                      | `true`         |
+| `humanize`       | `page.human` 的光标配置（如 `seed`、`os`）。单次 `withPage` / `createSession` 可再传，相同字段盖过这里。`page.mouse` / `locator.click` 仍是原样 | —              |
+| `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                                                                                                  | `null`         |
+| `timezoneId`     | Context 时区；不传则用系统默认                                                                                                                  | —              |
+| `locale`         | Context 语言；不传则用系统默认                                                                                                                  | —              |
+| `defaultTimeout` | Context 默认超时，也是 `page.human` 不传 `timeout` 时的等待（`DurationInput`）                                                                  | `'2 minutes'`  |
+| `closeTimeout`   | 关闭 Browser/Context 等待上限                                                                                                                   | `'10 seconds'` |
+| `idleTimeout`    | 空闲回收 Browser；再有任务会自动 launch                                                                                                         | —              |
+| `maxConcurrent`  | 同时会话上限（含 `createSession`）；超出排队；不传则不限制                                                                                      | —              |
+| `launch`         | 追加给 `chromium.launch` 的部分字段（`channel`、`headless`、信号、`proxy` 不在其中）；`args` 追加其后                                           | —              |
+| `logger`         | **必填**，`Logger` 实例                                                                                                                         | —              |
+| `userAgent`      | 自定义 UA；默认不设置（推荐）                                                                                                                   | —              |
 
-`withPage` / `createSession` 选项除 `proxy` / `cookies` 外，还可按需开启 `bypassAntiDebug`（见上文「绕过反调试」）。
+`withPage` / `createSession` 选项除 `proxy` / `cookies` 外，还可传 `humanize` 盖过 Service 的光标配置，或按需开启 `bypassAntiDebug`（见上文「绕过反调试」）。
 
 站点专用点击流放在**业务 Service**。
 

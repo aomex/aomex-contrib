@@ -9,9 +9,23 @@ import {
   type PatchrightServiceCtor,
 } from '../src';
 
+const dispose = vi.hoisted(() => vi.fn(async () => {}));
+const createCursor = vi.hoisted(() =>
+  vi.fn(() => ({
+    dispose,
+    getSeed: () => 1,
+  })),
+);
+
+vi.mock('@jwriter20/myuri', () => ({
+  createCursor,
+}));
+
 const logger = { warn: vi.fn() } as unknown as Logger;
 
 afterEach(async () => {
+  createCursor.mockClear();
+  dispose.mockClear();
   vi.restoreAllMocks();
   await internalDestroyServices();
 });
@@ -54,6 +68,7 @@ function mockContext(page: Page = mockPage()): BrowserContext {
     newPage: vi.fn(async () => page),
     close: vi.fn(async () => {}),
     once: vi.fn(),
+    on: vi.fn(),
   } as unknown as BrowserContext;
 }
 
@@ -606,6 +621,7 @@ function freshContext() {
       return page;
     }),
     close: vi.fn(async () => {}),
+    on: vi.fn(),
     once(event: string, cb: () => void) {
       if (event === 'close') closeListeners.push(cb);
     },
@@ -738,4 +754,187 @@ test('session.close 释放名额，之后 ensurePage 抛错', async () => {
   const next = services.browser.createSession({});
   await expect(next).resolves.toBeTruthy();
   await (await next).close();
+});
+
+test('默认 humanize：page.human 懒创建，关闭时 dispose', async () => {
+  const page = mockPage();
+  const Ctor = createPatchrightService({ logger, headless: true });
+  stubLaunchBrowser(Ctor, async () =>
+    mockBrowser({ newContext: async () => mockContext(page) }),
+  );
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage({}, async (current) => {
+    expect(createCursor).not.toHaveBeenCalled();
+    const first = current.human;
+    expect(current.human).toBe(first);
+    expect(createCursor).toHaveBeenCalledTimes(1);
+    page.emitClose();
+    expect(dispose).toHaveBeenCalledTimes(1);
+    return null;
+  });
+});
+
+test('humanize 把 CursorOptions 交给光标，单次调用盖过 Service', async () => {
+  const page = mockPage();
+  const Ctor = createPatchrightService({
+    logger,
+    headless: true,
+    humanize: { seed: 7, os: 'linux' },
+  });
+  stubLaunchBrowser(Ctor, async () =>
+    mockBrowser({ newContext: async () => mockContext(page) }),
+  );
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage({ humanize: { seed: 9 } }, async (current) => {
+    void current.human;
+    expect(createCursor).toHaveBeenCalledWith(
+      current,
+      expect.objectContaining({ seed: 9, os: 'linux' }),
+    );
+    return null;
+  });
+});
+
+test('ensurePage 重建沿用这次会话的 humanize', async () => {
+  const made = freshContext();
+  const Ctor = createPatchrightService({
+    logger,
+    headless: true,
+    humanize: { seed: 7 },
+  });
+  stubLaunchBrowser(Ctor, async () =>
+    mockBrowser({ newContext: async () => made.context }),
+  );
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  const session = await services.browser.createSession({ humanize: { seed: 9 } });
+  try {
+    const first = made.pages[0];
+    if (!first) throw new Error('missing page');
+    void session.page.human;
+    first.emitClose();
+    const page = await session.ensurePage();
+    void page.human;
+    expect(createCursor).toHaveBeenNthCalledWith(
+      1,
+      first,
+      expect.objectContaining({ seed: 9 }),
+    );
+    expect(createCursor).toHaveBeenNthCalledWith(
+      2,
+      page,
+      expect.objectContaining({ seed: 9 }),
+    );
+  } finally {
+    await session.close();
+  }
+});
+
+test('page.human 不传 timeout 时跟随 defaultTimeout，调用方写了 timeout 时优先', async () => {
+  const page = mockPage();
+  const Ctor = createPatchrightService({
+    logger,
+    headless: true,
+    defaultTimeout: 30_000,
+    humanize: { defaults: { click: { moveSpeed: 2, timeout: 5000 } } },
+  });
+  stubLaunchBrowser(Ctor, async () =>
+    mockBrowser({ newContext: async () => mockContext(page) }),
+  );
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage({}, async (current) => {
+    void current.human;
+    expect(createCursor).toHaveBeenCalledWith(
+      current,
+      expect.objectContaining({
+        defaults: {
+          click: { timeout: 5000, moveSpeed: 2 },
+          move: { timeout: 30_000 },
+          scroll: { timeout: 30_000 },
+          type: { timeout: 30_000 },
+        },
+      }),
+    );
+    return null;
+  });
+});
+
+test('弹出页也带 human，并沿用这次的配置', async () => {
+  const page = mockPage();
+  const popup = mockPage();
+  const pageListeners: Array<(opened: Page) => void> = [];
+  const context = mockContext(page);
+  (context as unknown as { on(event: string, cb: (opened: Page) => void): void }).on = (
+    event,
+    cb,
+  ) => {
+    if (event === 'page') pageListeners.push(cb);
+  };
+  const Ctor = createPatchrightService({
+    logger,
+    headless: true,
+    humanize: { seed: 4 },
+  });
+  stubLaunchBrowser(Ctor, async () => mockBrowser({ newContext: async () => context }));
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  await services.browser.withPage({}, async () => {
+    const listen = pageListeners[0];
+    if (!listen) throw new Error('missing page listener');
+    listen(popup);
+    void (popup as unknown as { readonly human: unknown }).human;
+    expect(createCursor).toHaveBeenCalledWith(
+      popup,
+      expect.objectContaining({
+        seed: 4,
+        defaults: expect.objectContaining({
+          click: { timeout: 120_000 },
+        }),
+      }),
+    );
+    return null;
+  });
+});
+
+test('ensurePage 重建的页面也带 human', async () => {
+  const made = freshContext();
+  const Ctor = createPatchrightService({ logger, headless: true });
+  stubLaunchBrowser(Ctor, async () =>
+    mockBrowser({ newContext: async () => made.context }),
+  );
+
+  const services = await combineServices({
+    browser: async () => Ctor,
+  });
+
+  const session = await services.browser.createSession({});
+  try {
+    const first = made.pages[0];
+    if (!first) throw new Error('missing page');
+    const firstHuman = session.page.human;
+    first.emitClose();
+    const page = await session.ensurePage();
+    expect(page).not.toBe(first);
+    expect(page.human).not.toBe(firstHuman);
+  } finally {
+    await session.close();
+  }
 });

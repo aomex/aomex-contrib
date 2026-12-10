@@ -1,6 +1,14 @@
 export { createPatchrightService } from './patchright.service';
 export type { PatchrightService, PatchrightServiceCtor } from './patchright.service';
 export { BrowserSession } from './session';
+export { createHumanCursor } from './humanize';
+export type {
+  HumanCursor,
+  CursorOptions,
+  HumanClickOptions,
+  HumanDblclickOptions,
+  HumanTimeoutOptions,
+} from './humanize';
 export {
   sanitizeUserDataDirName,
   mergeProxy,
@@ -13,7 +21,6 @@ export type {
   WithPageOptions,
   PatchrightViewport,
   CreatePatchrightServiceOptions,
-  PatchrightPage,
   PatchrightServiceStats,
 } from './types';
 export {

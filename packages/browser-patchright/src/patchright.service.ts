@@ -1,21 +1,31 @@
 import { parseDuration, Service } from '@aomex/common';
 import { raceWithTimeout } from '@aomex/internal-tools';
-import { chromium, type Browser, type BrowserContext } from 'patchright';
-import { i18n } from './i18n';
 import {
   buildBypassAntiDebugScript,
   resolveBypassAntiDebug,
 } from '@aomex-contrib/browser-common';
-import { BrowserSession } from './session';
+import { chromium, type Browser, type BrowserContext, type Page } from 'patchright';
+import { installHumanCursor } from './humanize';
+import { i18n } from './i18n';
+import { BrowserSession, type SessionContext } from './session';
 import { startVirtualDisplay, stopVirtualDisplay, type VirtualDisplay } from './xvfb';
+import type { CursorOptions } from './humanize';
 import type {
   CreatePatchrightServiceOptions,
-  PatchrightPage,
   PatchrightServiceStats,
   PatchrightViewport,
   WithPageOptions,
 } from './types';
 import { toPatchrightProxy } from './utils';
+
+function mergeCursorOptions(
+  service: CursorOptions | undefined,
+  page: CursorOptions | undefined,
+): CursorOptions | undefined {
+  if (!service) return page;
+  if (!page) return service;
+  return { ...service, ...page };
+}
 
 /** Xvfb 在未指定 viewport 时的屏幕尺寸（仅虚拟显示，不注入到 Context） */
 const XVFB_FALLBACK_SIZE: PatchrightViewport = { width: 1920, height: 1080 };
@@ -37,11 +47,11 @@ export type PatchrightService = Service & {
    * 占 `maxConcurrent` 名额，并阻止 `idleTimeout` 回收 Browser，直到 `session.close()`。
    * 业务 `onDestroy` 里直接 `session.close()`，不经过 `services` 代理。
    */
-  createSession(opts?: WithPageOptions): Promise<BrowserSession>;
+  createSession(opts?: WithPageOptions): Promise<BrowserSession<Page>>;
   /** 单次任务：内部 `createSession`，结束时 `session.close()`，不关 Browser。 */
   withPage<T>(
     opts: WithPageOptions,
-    onHandle: (page: PatchrightPage, context: BrowserContext) => Promise<T>,
+    onHandle: (page: Page, context: BrowserContext) => Promise<T>,
   ): Promise<T>;
   /** 当前并发占用与 Browser 连接状态 */
   getStats(): PatchrightServiceStats;
@@ -66,6 +76,7 @@ export function createPatchrightService(
   opts: CreatePatchrightServiceOptions,
 ): PatchrightServiceCtor {
   const headless = opts.headless ?? true;
+  const humanize = opts.humanize;
   /** 未传 → `null`（跟随窗口）；显式传对象则固定视口 */
   const viewport = opts.viewport === undefined ? null : opts.viewport;
   const timezoneId = opts.timezoneId;
@@ -244,6 +255,7 @@ export function createPatchrightService(
         proxy: proxyOpt,
         cookies,
         bypassAntiDebug: bypassAntiDebugOpt,
+        humanize: humanizeOpt,
         ...contextOpts
       } = pageOpts;
       const proxy = toPatchrightProxy(proxyOpt);
@@ -270,6 +282,11 @@ export function createPatchrightService(
         if (cookies?.length) {
           await context.addCookies(cookies);
         }
+        installHumanCursor(
+          context,
+          mergeCursorOptions(humanize, humanizeOpt),
+          defaultTimeoutMs,
+        );
         return context;
       } catch (error) {
         // 失败发生在返回之前，调用方拿不到 Context，这里关掉以免挂在 Browser 上
@@ -288,11 +305,12 @@ export function createPatchrightService(
         let session!: BrowserSession;
         session = new BrowserSession({
           page,
-          context,
+          context: context as SessionContext<Page>,
           opts: pageOpts,
           host: {
             isBrowserConnected: () => !!this._browser?.isConnected(),
-            openContext: (opts) => this.openContext(opts),
+            openContext: async (next) =>
+              (await this.openContext(next)) as SessionContext<Page>,
             closeContextQuietly: (ctx) => this.closeContextQuietly(ctx),
             close: () => this.closeSession(session),
           },
@@ -321,7 +339,7 @@ export function createPatchrightService(
 
     async withPage<T>(
       pageOpts: WithPageOptions,
-      onHandle: (page: PatchrightPage, context: BrowserContext) => Promise<T>,
+      onHandle: (page: Page, context: BrowserContext) => Promise<T>,
     ): Promise<T> {
       const session = await this.createSession(pageOpts);
       try {

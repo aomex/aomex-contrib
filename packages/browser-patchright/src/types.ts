@@ -4,12 +4,21 @@ import type {
 } from '@aomex-contrib/browser-common';
 import type { DurationInput } from '@aomex/common';
 import type { Logger } from '@aomex/logger';
-import type { BrowserContextOptions, Cookie, LaunchOptions, Page } from 'patchright';
+import type { BrowserContextOptions, Cookie, LaunchOptions } from 'patchright';
+import type { CursorOptions, HumanCursor } from './humanize';
 
 export type { BrowserProxy, BypassAntiDebugFeatures };
 
-/** `withPage` 回调中的 Page */
-export type PatchrightPage = Page;
+/**
+ * 给 Patchright 的 `Page` 补上 `human`。
+ * `waitForEvent('popup')`、`context.pages()` 这些返回 `Page` 的地方因此也能直接调用。
+ */
+declare module 'patchright' {
+  interface Page {
+    /** 人类化光标。第一次访问时创建。同一 Context 里弹出的页面也有。 */
+    readonly human: HumanCursor;
+  }
+}
 
 /** `getStats()` 返回值 */
 export type PatchrightServiceStats = {
@@ -42,6 +51,11 @@ export type WithPageOptions = {
    * 默认值：不启用
    */
   bypassAntiDebug?: boolean | BypassAntiDebugFeatures;
+  /**
+   * 这次任务的光标配置，盖过 Service 的 `humanize`。相同字段以这次为准。
+   * `ensurePage` 重建页面时沿用这一次的配置。
+   */
+  humanize?: CursorOptions;
 } & Omit<BrowserContextOptions, 'proxy'>;
 
 export type PatchrightViewport = {
@@ -57,6 +71,13 @@ export type CreatePatchrightServiceOptions = {
    */
   headless?: boolean;
   /**
+   * 每个 Page 的 `page.human` 配置，例如 `{ seed }`。不传则只按本机系统选 `os`。
+   * 移动、点击、输入、滚动走这个光标。`page.mouse` 和 `locator.click` 保持原样。
+   * 单次 `withPage` / `createSession` 可再传 `humanize`，相同字段盖过这里。
+   * 动作不传 `timeout` 时跟 `defaultTimeout`。
+   */
+  humanize?: CursorOptions;
+  /**
    * Context 视口。`null` 表示跟随真实窗口，避免固定分辨率指纹。
    * 默认值：`null`
    */
@@ -69,7 +90,7 @@ export type CreatePatchrightServiceOptions = {
    * Context 语言。不传则沿用浏览器/系统默认。
    */
   locale?: string;
-  /** Context 默认超时（含导航）。默认值：`2 minutes` */
+  /** Context 默认超时（含导航，以及 `page.human` 不传 `timeout` 时的等待）。默认值：`2 minutes` */
   defaultTimeout?: DurationInput;
   /** 关闭 Browser / Context 的等待上限。默认值：`10 seconds` */
   closeTimeout?: DurationInput;

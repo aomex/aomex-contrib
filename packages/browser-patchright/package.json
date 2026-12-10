@@ -37,7 +37,8 @@
   },
   "dependencies": {
     "@aomex-contrib/browser-common": "workspace:^",
-    "@aomex/internal-tools": "^4.17.0"
+    "@aomex/internal-tools": "^4.17.0",
+    "@jwriter20/myuri": "5.1.0"
   },
   "devDependencies": {
     "@aomex/common": "^4.17.0",
