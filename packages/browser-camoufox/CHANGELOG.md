@@ -1,1 +1,16 @@
 # @aomex-contrib/browser-camoufox
+
+## 2.0.0
+
+### Major Changes
+
+- [`4509dd8`](https://github.com/aomex/aomex-contrib/commit/4509dd8d181ab8b20b9e44cfde6fafb0a31c7d4b) Thanks [@geekact](https://github.com/geekact)! - 新增 `@aomex-contrib/browser-camoufox`：基于 Camoufox 的 Browser Service
+
+### Minor Changes
+
+- [`b755040`](https://github.com/aomex/aomex-contrib/commit/b7550400feca23f2473e8eca69fbd07bed3c0794) Thanks [@geekact](https://github.com/geekact)! - 新增 `@aomex-contrib/browser-common`：抽出绕过反调试、`BrowserProxy` / `toPlaywrightProxy`、Xvfb 公共核与泛型 `BrowserSession`；`browser-camoufox` / `browser-patchright` 支持按需开启 `bypassAntiDebug`（默认关闭）
+
+### Patch Changes
+
+- Updated dependencies [[`b755040`](https://github.com/aomex/aomex-contrib/commit/b7550400feca23f2473e8eca69fbd07bed3c0794)]:
+  - @aomex-contrib/browser-common@0.2.0

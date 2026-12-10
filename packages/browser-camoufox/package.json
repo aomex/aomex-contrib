@@ -1,6 +1,6 @@
 {
   "name": "@aomex-contrib/browser-camoufox",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "基于 Camoufox 的浏览器服务",
   "repository": "git@github.com:aomex/aomex-contrib.git",
   "homepage": "https://aomex.js.org",
