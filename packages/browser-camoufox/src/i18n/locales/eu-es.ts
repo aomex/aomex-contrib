@@ -5,11 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Camoufox] Nabigatzailea ez dago prest edo deskonektatu egin da',
   close_browser_timeout: '[Camoufox] Denbora agortu da nabigatzailea ixtean',
-  close_browser_failed: '[Camoufox] Ezin izan da itxi, behartutako amaiera: {{message}}',
+  close_browser_failed: '[Camoufox] Ezin izan da itxi, behartutako amaiera',
   force_kill_browser: '[Camoufox] Firefox prozesua behartuta amaitu da, pid={{pid}}',
-  force_kill_failed: '[Camoufox] Behartutako amaierak huts egin du: {{message}}',
+  force_kill_failed: '[Camoufox] Behartutako amaierak huts egin du',
   close_context_timeout: '[Camoufox] Denbora agortu da Context ixtean',
-  close_context_failed: '[Camoufox] Ezin izan da Context itxi: {{message}}',
+  close_context_failed: '[Camoufox] Ezin izan da Context itxi',
   xvfb_start_failed: '[Camoufox] Ezin izan da Xvfb abiarazi',
   xvfb_missing_command: '[Camoufox] {{command}} ez da aurkitu. Instalatu xvfb',
   max_concurrent_invalid:

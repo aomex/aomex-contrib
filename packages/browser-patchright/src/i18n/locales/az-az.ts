@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Patchright] Brauzer hazır deyil və ya bağlantı kəsilib',
   close_browser_timeout: '[Patchright] Brauzeri bağlamaq vaxtı bitdi',
-  close_browser_failed:
-    '[Patchright] Bağlamaq alınmadı, məcburi dayandırılır: {{message}}',
+  close_browser_failed: '[Patchright] Bağlamaq alınmadı, məcburi dayandırılır',
   force_kill_browser: '[Patchright] Chromium prosesi məcburi dayandırıldı pid={{pid}}',
-  force_kill_failed: '[Patchright] Məcburi dayandırma alınmadı: {{message}}',
+  force_kill_failed: '[Patchright] Məcburi dayandırma alınmadı',
   close_context_timeout: '[Patchright] Context bağlamaq vaxtı bitdi',
-  close_context_failed: '[Patchright] Context bağlanmadı: {{message}}',
+  close_context_failed: '[Patchright] Context bağlanmadı',
   xvfb_start_failed: '[Patchright] Xvfb işə salına bilmədi',
   xvfb_missing_command: '[Patchright] {{command}} tapılmadı. xvfb quraşdırın',
   max_concurrent_invalid:

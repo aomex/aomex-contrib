@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Camoufox] Tarayıcı hazır değil veya bağlantı kesildi',
   close_browser_timeout: '[Camoufox] Tarayıcı kapatılırken zaman aşımı',
-  close_browser_failed:
-    '[Camoufox] Kapatma başarısız, zorla sonlandırılıyor: {{message}}',
+  close_browser_failed: '[Camoufox] Kapatma başarısız, zorla sonlandırılıyor',
   force_kill_browser: '[Camoufox] Firefox işlemi zorla sonlandırıldı pid={{pid}}',
-  force_kill_failed: '[Camoufox] Zorla sonlandırma başarısız: {{message}}',
+  force_kill_failed: '[Camoufox] Zorla sonlandırma başarısız',
   close_context_timeout: '[Camoufox] Context kapatılırken zaman aşımı',
-  close_context_failed: '[Camoufox] Context kapatılamadı: {{message}}',
+  close_context_failed: '[Camoufox] Context kapatılamadı',
   xvfb_start_failed: '[Camoufox] Xvfb başlatılamadı',
   xvfb_missing_command: '[Camoufox] {{command}} bulunamadı. xvfb kurun',
   max_concurrent_invalid:

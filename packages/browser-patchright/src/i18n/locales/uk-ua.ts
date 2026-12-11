@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Patchright] Browser не готовий або з’єднання розірвано',
   close_browser_timeout: '[Patchright] Час очікування закриття браузера вичерпано',
-  close_browser_failed:
-    '[Patchright] Не вдалося закрити, примусове завершення: {{message}}',
+  close_browser_failed: '[Patchright] Не вдалося закрити, примусове завершення',
   force_kill_browser: '[Patchright] Процес Chromium примусово завершено, pid={{pid}}',
-  force_kill_failed: '[Patchright] Примусове завершення не вдалося: {{message}}',
+  force_kill_failed: '[Patchright] Примусове завершення не вдалося',
   close_context_timeout: '[Patchright] Час очікування закриття Context вичерпано',
-  close_context_failed: '[Patchright] Не вдалося закрити Context: {{message}}',
+  close_context_failed: '[Patchright] Не вдалося закрити Context',
   xvfb_start_failed: '[Patchright] Не вдалося запустити Xvfb',
   xvfb_missing_command: '[Patchright] {{command}} не знайдено. Встановіть xvfb',
   max_concurrent_invalid: '[Patchright] maxConcurrent має бути цілим числом >= 1',

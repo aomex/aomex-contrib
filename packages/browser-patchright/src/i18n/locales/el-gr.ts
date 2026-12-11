@@ -7,13 +7,12 @@ export default I18n.satisfies(zh).define({
     '[Patchright] Το πρόγραμμα περιήγησης δεν είναι έτοιμο ή αποσυνδέθηκε',
   close_browser_timeout:
     '[Patchright] Λήξη χρόνου κατά το κλείσιμο του προγράμματος περιήγησης',
-  close_browser_failed:
-    '[Patchright] Το κλείσιμο απέτυχε, αναγκαστικός τερματισμός: {{message}}',
+  close_browser_failed: '[Patchright] Το κλείσιμο απέτυχε, αναγκαστικός τερματισμός',
   force_kill_browser:
     '[Patchright] Η διεργασία Chromium τερματίστηκε αναγκαστικά, pid={{pid}}',
-  force_kill_failed: '[Patchright] Ο αναγκαστικός τερματισμός απέτυχε: {{message}}',
+  force_kill_failed: '[Patchright] Ο αναγκαστικός τερματισμός απέτυχε',
   close_context_timeout: '[Patchright] Λήξη χρόνου κατά το κλείσιμο του Context',
-  close_context_failed: '[Patchright] Αποτυχία κλεισίματος του Context: {{message}}',
+  close_context_failed: '[Patchright] Αποτυχία κλεισίματος του Context',
   xvfb_start_failed: '[Patchright] Αποτυχία εκκίνησης του Xvfb',
   xvfb_missing_command: '[Patchright] Το {{command}} δεν βρέθηκε. Εγκαταστήστε το xvfb',
   max_concurrent_invalid: '[Patchright] Το maxConcurrent πρέπει να είναι ακέραιος >= 1',

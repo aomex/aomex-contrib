@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Patchright] Nabigatzailea ez dago prest edo deskonektatu egin da',
   close_browser_timeout: '[Patchright] Denbora agortu da nabigatzailea ixtean',
-  close_browser_failed:
-    '[Patchright] Ezin izan da itxi, behartutako amaiera: {{message}}',
+  close_browser_failed: '[Patchright] Ezin izan da itxi, behartutako amaiera',
   force_kill_browser: '[Patchright] Chromium prozesua behartuta amaitu da, pid={{pid}}',
-  force_kill_failed: '[Patchright] Behartutako amaierak huts egin du: {{message}}',
+  force_kill_failed: '[Patchright] Behartutako amaierak huts egin du',
   close_context_timeout: '[Patchright] Denbora agortu da Context ixtean',
-  close_context_failed: '[Patchright] Ezin izan da Context itxi: {{message}}',
+  close_context_failed: '[Patchright] Ezin izan da Context itxi',
   xvfb_start_failed: '[Patchright] Ezin izan da Xvfb abiarazi',
   xvfb_missing_command: '[Patchright] {{command}} ez da aurkitu. Instalatu xvfb',
   max_concurrent_invalid:

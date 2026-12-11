@@ -6,13 +6,12 @@ export default I18n.satisfies(zh).define({
   browser_not_ready:
     '[Patchright] Il browser non è pronto o la connessione si è interrotta',
   close_browser_timeout: '[Patchright] Timeout durante la chiusura del browser',
-  close_browser_failed:
-    '[Patchright] Chiusura non riuscita, terminazione forzata: {{message}}',
+  close_browser_failed: '[Patchright] Chiusura non riuscita, terminazione forzata',
   force_kill_browser:
     '[Patchright] Processo Chromium terminato forzatamente, pid={{pid}}',
-  force_kill_failed: '[Patchright] Terminazione forzata non riuscita: {{message}}',
+  force_kill_failed: '[Patchright] Terminazione forzata non riuscita',
   close_context_timeout: '[Patchright] Timeout durante la chiusura del Context',
-  close_context_failed: '[Patchright] Chiusura del Context non riuscita: {{message}}',
+  close_context_failed: '[Patchright] Chiusura del Context non riuscita',
   xvfb_start_failed: '[Patchright] Avvio di Xvfb non riuscito',
   xvfb_missing_command: '[Patchright] {{command}} non trovato. Installa xvfb',
   max_concurrent_invalid: '[Patchright] maxConcurrent deve essere un intero >= 1',

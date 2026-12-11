@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Camoufox] Brauzer tayyor emas yoki ulanish uzildi',
   close_browser_timeout: '[Camoufox] Brauzerni yopish vaqti tugadi',
-  close_browser_failed:
-    '[Camoufox] Yopish muvaffaqiyatsiz, majburan to‘xtatilmoqda: {{message}}',
+  close_browser_failed: '[Camoufox] Yopish muvaffaqiyatsiz, majburan to‘xtatilmoqda',
   force_kill_browser: '[Camoufox] Firefox jarayoni majburan to‘xtatildi pid={{pid}}',
-  force_kill_failed: '[Camoufox] Majburan to‘xtatish muvaffaqiyatsiz: {{message}}',
+  force_kill_failed: '[Camoufox] Majburan to‘xtatish muvaffaqiyatsiz',
   close_context_timeout: '[Camoufox] Contextni yopish vaqti tugadi',
-  close_context_failed: '[Camoufox] Context yopilmadi: {{message}}',
+  close_context_failed: '[Camoufox] Context yopilmadi',
   xvfb_start_failed: '[Camoufox] Xvfb ishga tushmadi',
   xvfb_missing_command: '[Camoufox] {{command}} topilmadi. xvfb ni o‘rnating',
   max_concurrent_invalid: '[Camoufox] maxConcurrent >= 1 butun son bo‘lishi kerak',

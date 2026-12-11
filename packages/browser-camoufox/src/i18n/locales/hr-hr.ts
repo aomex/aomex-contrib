@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Camoufox] Preglednik nije spreman ili je veza prekinuta',
   close_browser_timeout: '[Camoufox] Isteklo je vrijeme pri zatvaranju preglednika',
-  close_browser_failed:
-    '[Camoufox] Zatvaranje nije uspjelo, prisilno gašenje: {{message}}',
+  close_browser_failed: '[Camoufox] Zatvaranje nije uspjelo, prisilno gašenje',
   force_kill_browser: '[Camoufox] Proces Firefox prisilno je završen, pid={{pid}}',
-  force_kill_failed: '[Camoufox] Prisilno gašenje nije uspjelo: {{message}}',
+  force_kill_failed: '[Camoufox] Prisilno gašenje nije uspjelo',
   close_context_timeout: '[Camoufox] Isteklo je vrijeme pri zatvaranju Contexta',
-  close_context_failed: '[Camoufox] Context nije moguće zatvoriti: {{message}}',
+  close_context_failed: '[Camoufox] Context nije moguće zatvoriti',
   xvfb_start_failed: '[Camoufox] Xvfb nije moguće pokrenuti',
   xvfb_missing_command: '[Camoufox] {{command}} nije pronađen. Instalirajte xvfb',
   max_concurrent_invalid: '[Camoufox] maxConcurrent mora biti cijeli broj >= 1',

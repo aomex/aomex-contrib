@@ -5,12 +5,11 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Camoufox] Pārlūks nav gatavs vai savienojums ir pārtraukts',
   close_browser_timeout: '[Camoufox] Pārlūka aizvēršanai beidzās laiks',
-  close_browser_failed:
-    '[Camoufox] Aizvēršana neizdevās, piespiedu apturēšana: {{message}}',
+  close_browser_failed: '[Camoufox] Aizvēršana neizdevās, piespiedu apturēšana',
   force_kill_browser: '[Camoufox] Firefox process piespiedu kārtā apturēts, pid={{pid}}',
-  force_kill_failed: '[Camoufox] Piespiedu apturēšana neizdevās: {{message}}',
+  force_kill_failed: '[Camoufox] Piespiedu apturēšana neizdevās',
   close_context_timeout: '[Camoufox] Context aizvēršanai beidzās laiks',
-  close_context_failed: '[Camoufox] Context neizdevās aizvērt: {{message}}',
+  close_context_failed: '[Camoufox] Context neizdevās aizvērt',
   xvfb_start_failed: '[Camoufox] Xvfb neizdevās startēt',
   xvfb_missing_command: '[Camoufox] {{command}} nav atrasts. Instalējiet xvfb',
   max_concurrent_invalid: '[Camoufox] maxConcurrent jābūt veselam skaitlim >= 1',

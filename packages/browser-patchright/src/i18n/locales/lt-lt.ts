@@ -5,13 +5,12 @@ import { zh } from './zh-cn';
 export default I18n.satisfies(zh).define({
   browser_not_ready: '[Patchright] Naršyklė neparuošta arba ryšys nutrūko',
   close_browser_timeout: '[Patchright] Baigėsi laikas uždarant naršyklę',
-  close_browser_failed:
-    '[Patchright] Uždaryti nepavyko, priverstinai stabdoma: {{message}}',
+  close_browser_failed: '[Patchright] Uždaryti nepavyko, priverstinai stabdoma',
   force_kill_browser:
     '[Patchright] Chromium procesas priverstinai sustabdytas, pid={{pid}}',
-  force_kill_failed: '[Patchright] Priverstinis stabdymas nepavyko: {{message}}',
+  force_kill_failed: '[Patchright] Priverstinis stabdymas nepavyko',
   close_context_timeout: '[Patchright] Baigėsi laikas uždarant Context',
-  close_context_failed: '[Patchright] Context uždaryti nepavyko: {{message}}',
+  close_context_failed: '[Patchright] Context uždaryti nepavyko',
   xvfb_start_failed: '[Patchright] Xvfb paleisti nepavyko',
   xvfb_missing_command: '[Patchright] {{command}} nerastas. Įdiekite xvfb',
   max_concurrent_invalid: '[Patchright] maxConcurrent turi būti sveikasis skaičius >= 1',

@@ -283,7 +283,7 @@ export function createCamoufoxService(
       if (!this._sessions.delete(session)) {
         // 关停后，调用方再关已经关掉的会话则静默
         if (this._destroyed) return;
-        this.warn(i18n.t('session_unknown'));
+        opts.logger.warn(i18n.t('session_unknown'));
         return;
       }
       session['end']();
@@ -324,11 +324,7 @@ export function createCamoufoxService(
           i18n.t('close_browser_timeout'),
         );
       } catch (error) {
-        this.warn(
-          i18n.t('close_browser_failed', {
-            message: (error as Error).message,
-          }),
-        );
+        opts.logger.warn(error, i18n.t('close_browser_failed'));
         this.forceKillBrowser(browser);
       }
     }
@@ -339,10 +335,6 @@ export function createCamoufoxService(
         throw new Error(i18n.t('browser_not_ready'));
       }
       return browser;
-    }
-
-    protected warn(message: string): void {
-      opts.logger.warn(message);
     }
 
     protected forceKillBrowser(browser: Browser): void {
@@ -358,10 +350,10 @@ export function createCamoufoxService(
         ).process?.();
         if (proc && !proc.killed) {
           proc.kill('SIGKILL');
-          this.warn(i18n.t('force_kill_browser', { pid: String(proc.pid ?? '') }));
+          opts.logger.warn(i18n.t('force_kill_browser', { pid: String(proc.pid ?? '') }));
         }
       } catch (error) {
-        this.warn(i18n.t('force_kill_failed', { message: (error as Error).message }));
+        opts.logger.warn(error, i18n.t('force_kill_failed'));
       }
     }
 
@@ -373,11 +365,7 @@ export function createCamoufoxService(
           i18n.t('close_context_timeout'),
         );
       } catch (error) {
-        this.warn(
-          i18n.t('close_context_failed', {
-            message: (error as Error).message,
-          }),
-        );
+        opts.logger.warn(error, i18n.t('close_context_failed'));
       }
     }
   };
