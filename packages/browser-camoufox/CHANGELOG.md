@@ -1,5 +1,11 @@
 # @aomex-contrib/browser-camoufox
 
+## 2.0.1
+
+### Patch Changes
+
+- [`ad2e23b`](https://github.com/aomex/aomex-contrib/commit/ad2e23b6402077aa7008c6834d6be6bd71515fcb) Thanks [@geekact](https://github.com/geekact)! - `headless` 默认值由 `true` 改为 `false`
+
 ## 2.0.0
 
 ### Major Changes
