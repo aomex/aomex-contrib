@@ -329,13 +329,16 @@ test('maxConcurrent 限制同时 withPage 数量，超出排队', async () => {
   expect(maxSeen).toBe(2);
 });
 
-test('launch 不把进程信号交给 Patchright', async () => {
+test('launch 默认有头，且不把进程信号交给 Patchright', async () => {
   const launch = vi.spyOn(chromium, 'launch').mockResolvedValue(mockBrowser());
   const Ctor = createPatchrightService({
     logger,
-    headless: true,
     launch: { args: ['--test-flag'] },
   });
+  vi.spyOn(
+    Ctor.prototype as unknown as { prepareDisplay: () => Promise<string | null> },
+    'prepareDisplay',
+  ).mockResolvedValue(null);
 
   const services = await combineServices({
     browser: async () => Ctor,
@@ -345,7 +348,7 @@ test('launch 不把进程信号交给 Patchright', async () => {
   expect(launch).toHaveBeenCalledWith(
     expect.objectContaining({
       channel: 'chrome',
-      headless: true,
+      headless: false,
       handleSIGINT: false,
       handleSIGTERM: false,
       handleSIGHUP: false,

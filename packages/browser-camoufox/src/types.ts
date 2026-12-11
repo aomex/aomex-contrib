@@ -45,7 +45,7 @@ export type CreateCamoufoxServiceOptions = {
    * 是否无头。
    * `false` 且 Linux 无 `DISPLAY` 时，本包独占拉起 1×1 的 Xvfb（需已装 `xvfb`），把显示号交给 Camoufox，并在 `onDestroy` 最后关掉。
    * 页面分辨率仍由 Camoufox 按身份生成。Debian / Ubuntu：`apt-get install xvfb`。
-   * 默认值：`true`
+   * 默认值：`false`
    */
   headless?: boolean;
   /**

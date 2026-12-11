@@ -1,6 +1,6 @@
 # @aomex-contrib/browser-patchright
 
-基于 [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright)（Playwright 驱动补丁版）的 aomex **Browser Service**：`onInit` 启动唯一浏览器进程，每次任务用独立 `BrowserContext` 注入代理。`channel` 固定为 Google Chrome（需镜像已装），并保留 `viewport: null`、不注入 UA 等反检测默认；Docker 下默认仍无头。
+基于 [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright)（Playwright 驱动补丁版）的 aomex **Browser Service**：`onInit` 启动唯一浏览器进程，每次任务用独立 `BrowserContext` 注入代理。`channel` 固定为 Google Chrome（需镜像已装），并保留 `viewport: null`、不注入 UA 等反检测默认；默认有头（`headless: false`），Linux 无 `DISPLAY` 时会拉起 Xvfb。
 
 适合：业务里多处要开浏览器、按账号/任务换代理、retry 时复用同一 Browser。
 
@@ -62,14 +62,12 @@ services:
 要点：
 
 - 用官方 `node:26`（Debian）；避开 Alpine / musl
-- 默认 `headless: true`；`channel` 固定 `chrome`
+- 默认 `headless: false`；`channel` 固定 `chrome`
 - `/dev/shm` 建议 ≥ 1g，否则易崩
 
-### Docker：有界面（可选，反检测更强）
+### 有头与 Xvfb
 
-默认 `headless: true`，不用装 Xvfb。
-
-`headless: false` 且进程在 **Linux、没有 `DISPLAY`** 时，本包为这个进程单独拉起一块 Xvfb，Chrome 仍按有头方式跑。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一块。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。
+默认 `headless: false`。进程在 **Linux、没有 `DISPLAY`**（常见是 Docker / CI）时，本包为这个进程单独拉起一块 Xvfb，Chrome 仍按有头方式跑。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一块。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。若只要无头、不装 Xvfb，显式传 `headless: true`。
 
 屏幕用 `viewport`，没传则是 `1920×1080`。Chrome 会把这块真实分辨率报给页面。
 
@@ -90,14 +88,14 @@ CMD ["node", "dist/index.js"]
 ```ts
 createPatchrightService({
   logger,
-  headless: false, // Linux 无 DISPLAY 时为本进程独占拉起 Xvfb
+  // 默认有头；Linux 无 DISPLAY 时为本进程独占拉起 Xvfb
   // timezoneId / locale：与代理出口地区对齐
 });
 ```
 
 Arch Linux：`sudo pacman -S xorg-server-xvfb`。
 
-macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接 `headless: false` 即可，不用装 Xvfb。
+macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接用默认有头即可，不用装 Xvfb。
 
 ---
 
@@ -320,7 +318,7 @@ await services.browser.withPage({}, async (page) => {
 
 | 字段             | 说明                                                                                                                                            | 默认           |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时为本进程独占起 Xvfb（需 xvfb），在 onDestroy 最后关闭；屏幕为 viewport，否则 1920×1080                      | `true`         |
+| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时为本进程独占起 Xvfb（需 xvfb），在 onDestroy 最后关闭；屏幕为 viewport，否则 1920×1080                      | `false`        |
 | `humanize`       | `page.human` 的光标配置（如 `seed`、`os`）。单次 `withPage` / `createSession` 可再传，相同字段盖过这里。`page.mouse` / `locator.click` 仍是原样 | —              |
 | `viewport`       | 视口；`null` 跟随窗口/显示，避免固定分辨率指纹                                                                                                  | `null`         |
 | `timezoneId`     | Context 时区；不传则用系统默认                                                                                                                  | —              |

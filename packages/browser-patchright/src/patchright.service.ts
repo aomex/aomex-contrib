@@ -75,7 +75,7 @@ export type PatchrightServiceCtor = new () => PatchrightService;
 export function createPatchrightService(
   opts: CreatePatchrightServiceOptions,
 ): PatchrightServiceCtor {
-  const headless = opts.headless ?? true;
+  const headless = opts.headless ?? false;
   const humanize = opts.humanize;
   /** 未传 → `null`（跟随窗口）；显式传对象则固定视口 */
   const viewport = opts.viewport === undefined ? null : opts.viewport;

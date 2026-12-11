@@ -66,8 +66,8 @@ export type PatchrightViewport = {
 export type CreatePatchrightServiceOptions = {
   /**
    * 是否无头。
-   * 默认无头，方便 Docker / CI。`false` 且 Linux 无 `DISPLAY` 时，为本进程独占拉起 Xvfb（需已装 `xvfb`），并在 `onDestroy` 最后关掉。屏幕用 `viewport`，否则 `1920×1080`。
-   * 默认值：`true`
+   * `false` 且 Linux 无 `DISPLAY` 时，为本进程独占拉起 Xvfb（需已装 `xvfb`），并在 `onDestroy` 最后关掉。屏幕用 `viewport`，否则 `1920×1080`。
+   * 默认值：`false`
    */
   headless?: boolean;
   /**

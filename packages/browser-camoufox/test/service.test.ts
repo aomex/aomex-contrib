@@ -232,10 +232,14 @@ test('idleTimeout 空闲后关 Browser，再次 withPage 会 relaunch', async ()
   expect(launched).toHaveLength(2);
 });
 
-test('launch 默认无头、开启 humanize，并关掉信号处理', async () => {
+test('launch 默认有头、开启 humanize，并关掉信号处理', async () => {
   CamoufoxMock.mockResolvedValue(mockBrowser());
   NewContextMock.mockResolvedValue(mockContext());
-  const Ctor = createCamoufoxService({ logger, headless: true });
+  const Ctor = createCamoufoxService({ logger });
+  vi.spyOn(
+    Ctor.prototype as unknown as { prepareDisplay: () => Promise<string | null> },
+    'prepareDisplay',
+  ).mockResolvedValue(null);
 
   const services = await combineServices({
     browser: async () => Ctor,
@@ -244,7 +248,7 @@ test('launch 默认无头、开启 humanize，并关掉信号处理', async () =
 
   expect(CamoufoxMock).toHaveBeenCalledWith(
     expect.objectContaining({
-      headless: true,
+      headless: false,
       humanize: true,
       handleSIGINT: false,
       handleSIGTERM: false,

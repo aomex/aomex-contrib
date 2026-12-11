@@ -38,11 +38,9 @@ services:
     shm_size: 1g
 ```
 
-### 有头：安装 Xvfb
+### 有头与 Xvfb
 
-默认 `headless: true`，不用装 Xvfb。
-
-`headless: false` 且进程在 **Linux、没有** `DISPLAY`（常见是 Docker / CI）时，本包为这个进程单独拉起一块 1×1 的 Xvfb，把显示号交给 Camoufox，浏览器仍按有头方式跑。页面上的分辨率由 Camoufox 按身份生成，不读这块屏的尺寸。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一份。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。
+默认 `headless: false`。进程在 **Linux、没有** `DISPLAY`（常见是 Docker / CI）时，本包为这个进程单独拉起一块 1×1 的 Xvfb，把显示号交给 Camoufox，浏览器仍按有头方式跑。页面上的分辨率由 Camoufox 按身份生成，不读这块屏的尺寸。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一份。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。若只要无头、不装 Xvfb，显式传 `headless: true`。
 
 Debian / Ubuntu（本机，或官方 `node` 镜像）安装 `xvfb`：
 
@@ -64,13 +62,13 @@ RUN apt-get update \
 ```ts
 createCamoufoxService({
   logger,
-  headless: false,
+  // 默认有头；Linux 无 DISPLAY 时为本进程独占拉起 Xvfb
 });
 ```
 
 Arch Linux：`sudo pacman -S xorg-server-xvfb`。
 
-macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接 `headless: false` 即可，不用装 Xvfb。
+macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接用默认有头即可，不用装 Xvfb。
 
 ---
 
@@ -213,7 +211,7 @@ await services.browser.withPage(
 
 | 字段             | 说明                                                                                      | 默认           |
 | ---------------- | ----------------------------------------------------------------------------------------- | -------------- |
-| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时本包独占起 1×1 Xvfb（需 xvfb），在 onDestroy 最后关闭 | `true`         |
+| `headless`       | 无头。`false` 且 Linux 无 DISPLAY 时本包独占起 1×1 Xvfb（需 xvfb），在 onDestroy 最后关闭 | `false`        |
 | `humanize`       | 人类化光标；`true` 或数字（秒）；`false` 关闭                                             | `true`         |
 | `defaultTimeout` | Context 默认超时                                                                          | `'2 minutes'`  |
 | `closeTimeout`   | 关闭 Browser / Context 等待上限                                                           | `'10 seconds'` |

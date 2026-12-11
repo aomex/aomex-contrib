@@ -48,7 +48,7 @@ export type CamoufoxServiceCtor = new () => CamoufoxService;
 export function createCamoufoxService(
   opts: CreateCamoufoxServiceOptions,
 ): CamoufoxServiceCtor {
-  const headlessOpt = opts.headless ?? true;
+  const headlessOpt = opts.headless ?? false;
   const humanize = opts.humanize ?? true;
   const defaultTimeoutMs = parseDuration(opts.defaultTimeout ?? '2 minutes');
   const closeTimeoutMs = parseDuration(opts.closeTimeout ?? '10 seconds');

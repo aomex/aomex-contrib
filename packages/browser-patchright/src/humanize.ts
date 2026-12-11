@@ -12,10 +12,11 @@ type Button = 'left' | 'right' | 'middle';
 
 /** `click` 仍能写的选项。 */
 export type HumanClickOptions = {
-  /** 默认值：`'left'` */
+  /**
+   * 鼠标按键：`left` / `right` / `middle`。
+   * 默认值：`'left'`
+   */
   button?: Button;
-  /** 默认值：`1` */
-  clickCount?: number;
   /**
    * 按下到松开的毫秒数。不传则按人的按住时长取样。
    * `0` 表示立刻松开。
@@ -30,7 +31,10 @@ export type HumanClickOptions = {
 
 /** `dblclick` 仍能写的选项。 */
 export type HumanDblclickOptions = {
-  /** 默认值：`'left'` */
+  /**
+   * 鼠标按键：`left` / `right` / `middle`。
+   * 默认值：`'left'`
+   */
   button?: Button;
   /**
    * 按下到松开的毫秒数。不传则按人的按住时长取样。
@@ -53,7 +57,7 @@ export type HumanTimeoutOptions = {
   timeout?: number;
 };
 
-type MouseClickOptions = Pick<HumanClickOptions, 'button' | 'clickCount' | 'delay'>;
+type MouseClickOptions = Pick<HumanClickOptions, 'button' | 'delay'>;
 type MouseDblclickOptions = Pick<HumanDblclickOptions, 'button' | 'delay'>;
 
 /**
@@ -97,14 +101,12 @@ function hostOs(): Os {
 
 function toClickOptions(options?: {
   button?: HumanClickOptions['button'];
-  clickCount?: number;
   delay?: number;
   timeout?: number;
 }): ClickOptions | undefined {
   if (!options) return undefined;
   const click: ClickOptions = {};
   if (options.button !== undefined) click.button = options.button;
-  if (options.clickCount !== undefined) click.clickCount = options.clickCount;
   if (options.delay !== undefined) click.holdMs = options.delay;
   if (options.timeout !== undefined) click.timeout = options.timeout;
   return click;

@@ -53,13 +53,11 @@ test('原生参数转给 myuri', async () => {
 
   await human.click('#submit', {
     button: 'left',
-    clickCount: 2,
     delay: 15,
     timeout: 1000,
   });
   expect(cursor.click).toHaveBeenLastCalledWith('#submit', {
     button: 'left',
-    clickCount: 2,
     holdMs: 15,
     timeout: 1000,
   });
