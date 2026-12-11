@@ -32,7 +32,7 @@ pnpm add @aomex-contrib/browser-patchright patchright
 
 ### Docker
 
-`pnpm install` 会跑上面的 `postinstall` 装好 Chrome；镜像里再补系统依赖：
+`pnpm install` 会跑上面的 `postinstall` 装好 Chrome；镜像里再补系统依赖与 **Xvfb**（默认有头，无 `DISPLAY` 时会用到）：
 
 ```dockerfile
 FROM node:26
@@ -41,8 +41,11 @@ WORKDIR /app
 
 RUN pnpm install --frozen-lockfile
 
-# 只装 Linux 系统库，不重复装 Chrome
-RUN pnpm exec patchright install-deps chrome
+# 只装 Linux 系统库，不重复装 Chrome；再装 xvfb（默认有头需要）
+RUN pnpm exec patchright install-deps chrome \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends xvfb \
+  && rm -rf /var/lib/apt/lists/*
 
 ...
 
@@ -62,7 +65,8 @@ services:
 要点：
 
 - 用官方 `node:26`（Debian）；避开 Alpine / musl
-- 默认 `headless: false`；`channel` 固定 `chrome`
+- 默认 `headless: false`，无 `DISPLAY` 时需已装 `xvfb`；只要无头可显式 `headless: true` 并省略 xvfb
+- `channel` 固定 `chrome`
 - `/dev/shm` 建议 ≥ 1g，否则易崩
 
 ### 有头与 Xvfb
@@ -71,19 +75,7 @@ services:
 
 屏幕用 `viewport`，没传则是 `1920×1080`。Chrome 会把这块真实分辨率报给页面。
 
-Debian / Ubuntu（本机，或官方 `node` 镜像）安装 `xvfb`：
-
-```dockerfile
-FROM node:26
-
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends xvfb \
-  && rm -rf /var/lib/apt/lists/*
-
-...
-
-CMD ["node", "dist/index.js"]
-```
+本机 Debian / Ubuntu：`sudo apt-get install -y --no-install-recommends xvfb`。Arch：`sudo pacman -S xorg-server-xvfb`。
 
 ```ts
 createPatchrightService({
@@ -92,8 +84,6 @@ createPatchrightService({
   // timezoneId / locale：与代理出口地区对齐
 });
 ```
-
-Arch Linux：`sudo pacman -S xorg-server-xvfb`。
 
 macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接用默认有头即可，不用装 Xvfb。
 

@@ -1,6 +1,6 @@
 # @aomex-contrib/browser-camoufox
 
-基于 [Camoufox](https://camoufox.com/)（反检测 Firefox）的 aomex **Browser Service**：`onInit` 启动唯一浏览器进程，每次任务用 `NewContext` 换独立身份；有代理时由 Camoufox 按出口 IP 对齐时区 / 语言 / WebRTC 等（无需也不应再手填 UA / 指纹）。
+基于 [Camoufox](https://camoufox.com/)（反检测 Firefox）的 aomex **Browser Service**：`onInit` 启动唯一浏览器进程，每次任务用 `NewContext` 换独立身份；有代理时由 Camoufox 按出口 IP 对齐时区 / 语言 / WebRTC 等（无需也不应再手填 UA / 指纹）。默认有头（`headless: false`），Linux 无 `DISPLAY` 时会拉起 Xvfb。
 
 适合：要 Firefox 级反检测、按任务换代理与身份；与 `@aomex-contrib/browser-patchright`（Chrome / Patchright）互补。
 
@@ -26,7 +26,15 @@ pnpm add @aomex-contrib/browser-camoufox camoufox playwright-core
 }
 ```
 
-Docker 里把共享内存加大，否则 Firefox 容易崩：
+Docker 里把共享内存加大，否则 Firefox 容易崩；默认有头，无 `DISPLAY` 时还需装 **Xvfb**：
+
+```dockerfile
+FROM node:26
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends xvfb \
+  && rm -rf /var/lib/apt/lists/*
+```
 
 ```bash
 docker run --shm-size=1g your-image
@@ -42,22 +50,14 @@ services:
 
 默认 `headless: false`。进程在 **Linux、没有** `DISPLAY`（常见是 Docker / CI）时，本包为这个进程单独拉起一块 1×1 的 Xvfb，把显示号交给 Camoufox，浏览器仍按有头方式跑。页面上的分辨率由 Camoufox 按身份生成，不读这块屏的尺寸。显示号由 Xvfb 自己挑空闲的，多个进程各用各的。同一进程里的会话共用这一份。Service `onDestroy` 的最后一步关掉它，不监听进程退出。已经设了 `DISPLAY` 的环境直接用现成的屏。若只要无头、不装 Xvfb，显式传 `headless: true`。
 
-Debian / Ubuntu（本机，或官方 `node` 镜像）安装 `xvfb`：
+本机 Debian / Ubuntu：
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends xvfb
 ```
 
-写进 Dockerfile：
-
-```dockerfile
-FROM node:26
-
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends xvfb \
-  && rm -rf /var/lib/apt/lists/*
-```
+Arch：`sudo pacman -S xorg-server-xvfb`。
 
 ```ts
 createCamoufoxService({
@@ -65,8 +65,6 @@ createCamoufoxService({
   // 默认有头；Linux 无 DISPLAY 时为本进程独占拉起 Xvfb
 });
 ```
-
-Arch Linux：`sudo pacman -S xorg-server-xvfb`。
 
 macOS、Windows，以及已经有 `DISPLAY` 的 Linux 桌面，直接用默认有头即可，不用装 Xvfb。
 
