@@ -37,11 +37,11 @@
   },
   "dependencies": {
     "@aomex-contrib/browser-common": "workspace:^",
-    "@aomex/internal-tools": "^4.17.0"
+    "@aomex/internal-tools": "^4.24.0"
   },
   "devDependencies": {
-    "@aomex/common": "^4.17.0",
-    "@aomex/logger": "^4.17.0",
+    "@aomex/common": "^4.24.0",
+    "@aomex/logger": "^4.24.0",
     "camoufox": "^0.5.9",
     "playwright-core": "1.62.0"
   }

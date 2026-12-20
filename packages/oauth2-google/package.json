@@ -37,9 +37,9 @@
     "@aomex-contrib/oauth2-preset": "workspace:^"
   },
   "devDependencies": {
-    "@aomex/cache": "^4.17.0",
-    "@aomex/common": "^4.17.0",
-    "@aomex/oauth2-client": "^4.17.0",
-    "@aomex/web": "^4.17.0"
+    "@aomex/cache": "^4.24.0",
+    "@aomex/common": "^4.24.0",
+    "@aomex/oauth2-client": "^4.24.0",
+    "@aomex/web": "^4.24.0"
   }
 }

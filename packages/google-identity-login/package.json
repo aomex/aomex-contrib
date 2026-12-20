@@ -37,6 +37,6 @@
     "jose": "^6.2.0"
   },
   "devDependencies": {
-    "@aomex/common": "^4.17.0"
+    "@aomex/common": "^4.24.0"
   }
 }

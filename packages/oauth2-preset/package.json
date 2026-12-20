@@ -34,6 +34,6 @@
     "@aomex/oauth2-client": "^4.17.0"
   },
   "devDependencies": {
-    "@aomex/oauth2-client": "^4.17.0"
+    "@aomex/oauth2-client": "^4.24.0"
   }
 }

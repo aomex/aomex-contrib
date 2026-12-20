@@ -218,15 +218,15 @@ importers:
         specifier: workspace:^
         version: link:../browser-common
       '@aomex/internal-tools':
-        specifier: ^4.17.0
-        version: 4.17.0
+        specifier: ^4.24.0
+        version: 4.24.0
     devDependencies:
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/logger':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       camoufox:
         specifier: ^0.5.9
         version: 0.5.9(playwright-core@1.62.0)
@@ -242,18 +242,18 @@ importers:
         specifier: workspace:^
         version: link:../browser-common
       '@aomex/internal-tools':
-        specifier: ^4.17.0
-        version: 4.17.0
+        specifier: ^4.24.0
+        version: 4.24.0
       '@jwriter20/myuri':
         specifier: 5.1.0
         version: 5.1.0(playwright-core@1.62.0)
     devDependencies:
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/logger':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@types/debug':
         specifier: ^4.1.13
         version: 4.1.13
@@ -268,8 +268,8 @@ importers:
         version: 6.2.18
     devDependencies:
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
 
   packages/oauth2-apple:
     dependencies:
@@ -278,17 +278,17 @@ importers:
         version: 6.2.18
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-discord:
     dependencies:
@@ -297,17 +297,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-facebook:
     dependencies:
@@ -316,17 +316,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-github:
     dependencies:
@@ -335,17 +335,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-gitlab:
     dependencies:
@@ -354,17 +354,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-google:
     dependencies:
@@ -373,17 +373,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-linkedin:
     dependencies:
@@ -392,17 +392,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-microsoft:
     dependencies:
@@ -411,23 +411,23 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-preset:
     devDependencies:
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
 
   packages/oauth2-spotify:
     dependencies:
@@ -436,17 +436,17 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-twitter:
     dependencies:
@@ -455,109 +455,109 @@ importers:
         version: link:../oauth2-preset
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-wechat:
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/oauth2-wecom:
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/oauth2-client':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/wechat-mini-program-login:
     devDependencies:
       '@aomex/cache':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@aomex/common':
-        specifier: ^4.17.0
-        version: 4.17.0(typescript@7.0.2)
+        specifier: ^4.24.0
+        version: 4.24.0(typescript@7.0.2)
       '@aomex/web':
-        specifier: ^4.17.0
-        version: 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+        specifier: ^4.24.0
+        version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
   packages/why-running: {}
 
 packages:
 
-  '@aomex/async-trace@4.17.0':
-    resolution: {integrity: sha512-gKMYMVyy+ojdojPRaj1WLfL6vJItvMV6ZgnxAx8GkS/lt5UBs8MGVSaSpqxC+I5w8+ixXLatzQq56pnzhNCL2g==}
+  '@aomex/async-trace@4.24.0':
+    resolution: {integrity: sha512-M2YfeLy51v6bWfQXBYVhCG9ES4+/z4HwQSkHqHfKBIZahJit5qs27MyQ603AdDqv9irpSBW/hayLeHF0KTwebQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
 
-  '@aomex/cache@4.17.0':
-    resolution: {integrity: sha512-RKyCCWsjbtt8QM5umL2ViTbnl0iDS2Gr7JItU2hTbsBaX/taH9QU9opBa1WzZ1ZBtxktGPoxyJFNc1dhIyNDnA==}
+  '@aomex/cache@4.24.0':
+    resolution: {integrity: sha512-n15xGEakM3UL7NfqPzWVDO1YAnjicgx8ZWMFTBtewaDFiO4dd2Io4oypnR30swQq7UAX1G3W0KGzzIyQl6hqQQ==}
     peerDependencies:
       '@aomex/common': ^4.0.0
 
-  '@aomex/common-middleware@4.17.0':
-    resolution: {integrity: sha512-YbBBDb6lCCpyZf7SGMDCGbTMYf3JBZjPPby/tboMBHsvPLmvkqtlMxEhTWesxa4wb7bZts8NY/ypkBOAOVoZzg==}
+  '@aomex/common-middleware@4.24.0':
+    resolution: {integrity: sha512-4ggACD0C1TgMXtYRrpSAfr2BmWJ6oZHtR98iW0jo4lcsEdxf7oJt5jIfzT5cXPsTBRA6xgLMWrCR8r2Jhk3R1w==}
 
-  '@aomex/common-service@4.17.0':
-    resolution: {integrity: sha512-PpX84hwR6XYbrpkBkLNx+WMWcYg9ZgrBhf0Ovu5Z4EJEycFa2UZZoSnsMXZkDcVyvekbO1Le7N3d11E8L6nzzA==}
+  '@aomex/common-service@4.24.0':
+    resolution: {integrity: sha512-y1RTRZfwnHmsUyE8xpTVQzT0lrs8qeQ1cK9jMY0qk2Zh77FYgNl9ODqL2A4oSYK0YzLSd+9nNtNDVP9vHofLRA==}
 
-  '@aomex/common-validator@4.17.0':
-    resolution: {integrity: sha512-jRmHErZscsj+I1ngWP0Vf8ehYQPgN1NDZHb60Ejw9dGcq22B11ZKwdoX+4dgxlxFfCqViX471nyNS97WHxX8JQ==}
+  '@aomex/common-validator@4.24.0':
+    resolution: {integrity: sha512-bi36bTUITXRzuHfBlxrzZIDv5nsZ80h7lW1weaxt3QcuDS14g/ck3pA2QPew0k9fiBoLbEgdjU2jKRchTKLBAQ==}
 
-  '@aomex/common@4.17.0':
-    resolution: {integrity: sha512-PbiUp2d84CJ10/YxoyDVncXTNK8un2PWWcdH8Zw4QPgdAMKkU71M7ThkkB7V9dDPxqMJAQ5INd8JyiNzgGLYbw==}
+  '@aomex/common@4.24.0':
+    resolution: {integrity: sha512-ZXGFdUlM4Y/gXu5vhV+VDv/Wrj0UeQAup3zmDlznT5toChiV6PdwM4gA6zesA/Mri4l6s+Xl/Kybv7inNeLiSA==}
     engines: {node: '>=26.13.0'}
     peerDependencies:
       typescript: '>=7'
 
-  '@aomex/internal-file-import@4.17.0':
-    resolution: {integrity: sha512-MK/kGTCJoOBKPAcSrdPeixgaF/Kr2qIvEWurjtL5gKR0tWHDAX9dAYUP+KJNX4Sg7I8vj80LyM3XcvIHQb3MEA==}
+  '@aomex/internal-file-import@4.24.0':
+    resolution: {integrity: sha512-WLPEwtBH3pKtj8IeTesERzt9TOPAgvAjFuafh4yGQxKNnyxXm1HpiRVPBSF89zKp9EfI2phpZ5GaGNzrI5N1kg==}
 
-  '@aomex/internal-tools@4.17.0':
-    resolution: {integrity: sha512-1PFnddB5R1F+nDI9pmidS44JFkl7c5KSceIcN4h8yOY/qIzaiajuc0jtwB3SPFSSWnRIRtU2kKL8cGSpIP88/A==}
+  '@aomex/internal-tools@4.24.0':
+    resolution: {integrity: sha512-iL+REEIgFE8mpU8Y/hTJn0GDAlv9M01ulF1wlQymPhZaQU4CAs7c+NTN7k/DsPSRHqiiO6wlqltwd9TfjNU9Xg==}
 
-  '@aomex/logger@4.17.0':
-    resolution: {integrity: sha512-5Q+oqBvK//5q4vDvqy5BuNGvP3dSp7te0kvjiCTpbOZlA6HpK+2tk6RjPYBbmJ2FVn1O26fPqLXQNnvWYJ/HBg==}
+  '@aomex/logger@4.24.0':
+    resolution: {integrity: sha512-50g1I837oCx6N6W9QN++Qz3pCANuOF2vW+UW4/T/axn54RXWX2bB5hBTP205wwx8ro3PyD+wcgFAPXj8BYmzFw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
 
-  '@aomex/oauth2-client@4.17.0':
-    resolution: {integrity: sha512-FUsBdroD6zv3Pf6gd5FpqDd052vDwig3OcEg73PpHQqMis3QHODb5ABI3MtVYvIU4+6jVWwW5wL3ASwQoRuhiA==}
+  '@aomex/oauth2-client@4.24.0':
+    resolution: {integrity: sha512-a4mz3hwH4OEk/Y2NGw6PciBWV1nIyZr1WAw8ARhvKf28T+7SI6hMIzZMyrfVMoN7fIXK7raI0p+gkKkNe37nZA==}
     peerDependencies:
       '@aomex/cache': ^4.0.0
       '@aomex/common': ^4.0.0
       '@aomex/web': ^4.0.0
 
-  '@aomex/web@4.17.0':
-    resolution: {integrity: sha512-mtVJqJCpygVOHn2Ohodh0t2edJEpgQt3ii0dkU5whtAqD72FuDpR37l8zJhBGBu++ZEgbXZAprvo/Wuhx99zLg==}
+  '@aomex/web@4.24.0':
+    resolution: {integrity: sha512-EFv6TnmFJECAmBpRG3/H4Xmfx7AZSB0vrC8VFwnGJH+m/BuwqUAirvsIq+5meE9/HkySPorTOGWOh4LnjvYXGw==}
     peerDependencies:
       '@aomex/common': ^4.0.0
       '@aomex/logger': ^4.0.0
@@ -2832,68 +2832,68 @@ packages:
 
 snapshots:
 
-  '@aomex/async-trace@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))':
+  '@aomex/async-trace@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))':
     dependencies:
-      '@aomex/common': 4.17.0(typescript@7.0.2)
+      '@aomex/common': 4.24.0(typescript@7.0.2)
 
-  '@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))':
+  '@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))':
     dependencies:
-      '@aomex/async-trace': 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
-      '@aomex/common': 4.17.0(typescript@7.0.2)
+      '@aomex/async-trace': 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
+      '@aomex/common': 4.24.0(typescript@7.0.2)
 
-  '@aomex/common-middleware@4.17.0':
+  '@aomex/common-middleware@4.24.0':
     dependencies:
-      '@aomex/internal-tools': 4.17.0
+      '@aomex/internal-tools': 4.24.0
 
-  '@aomex/common-service@4.17.0':
+  '@aomex/common-service@4.24.0':
     dependencies:
-      '@aomex/internal-tools': 4.17.0
+      '@aomex/internal-tools': 4.24.0
 
-  '@aomex/common-validator@4.17.0':
+  '@aomex/common-validator@4.24.0':
     dependencies:
-      '@aomex/internal-tools': 4.17.0
+      '@aomex/internal-tools': 4.24.0
       decimal.js: 10.6.0
       email-validator: 2.0.4
       luxon: 3.7.2
 
-  '@aomex/common@4.17.0(typescript@7.0.2)':
+  '@aomex/common@4.24.0(typescript@7.0.2)':
     dependencies:
-      '@aomex/common-middleware': 4.17.0
-      '@aomex/common-service': 4.17.0
-      '@aomex/common-validator': 4.17.0
-      '@aomex/internal-tools': 4.17.0
+      '@aomex/common-middleware': 4.24.0
+      '@aomex/common-service': 4.24.0
+      '@aomex/common-validator': 4.24.0
+      '@aomex/internal-tools': 4.24.0
       typescript: 7.0.2
 
-  '@aomex/internal-file-import@4.17.0':
+  '@aomex/internal-file-import@4.24.0':
     dependencies:
       glob: 14.0.6
 
-  '@aomex/internal-tools@4.17.0':
+  '@aomex/internal-tools@4.24.0':
     dependencies:
       '@i18nx/node': 0.3.1
       '@scalar/openapi-types': 0.9.10
       '@types/bytes': 3.1.7
       bytes: 3.1.2
 
-  '@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))':
+  '@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))':
     dependencies:
-      '@aomex/common': 4.17.0(typescript@7.0.2)
+      '@aomex/common': 4.24.0(typescript@7.0.2)
       clean-stack: 7.0.0
 
-  '@aomex/oauth2-client@4.17.0(@aomex/cache@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))))':
+  '@aomex/oauth2-client@4.24.0(@aomex/cache@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))))':
     dependencies:
-      '@aomex/cache': 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
-      '@aomex/common': 4.17.0(typescript@7.0.2)
-      '@aomex/web': 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))
+      '@aomex/cache': 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
+      '@aomex/common': 4.24.0(typescript@7.0.2)
+      '@aomex/web': 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
       jose: 6.2.18
       oidc-token-hash: 5.2.0
 
-  '@aomex/web@4.17.0(@aomex/common@4.17.0(typescript@7.0.2))(@aomex/logger@4.17.0(@aomex/common@4.17.0(typescript@7.0.2)))':
+  '@aomex/web@4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))':
     dependencies:
-      '@aomex/common': 4.17.0(typescript@7.0.2)
-      '@aomex/internal-file-import': 4.17.0
-      '@aomex/internal-tools': 4.17.0
-      '@aomex/logger': 4.17.0(@aomex/common@4.17.0(typescript@7.0.2))
+      '@aomex/common': 4.24.0(typescript@7.0.2)
+      '@aomex/internal-file-import': 4.24.0
+      '@aomex/internal-tools': 4.24.0
+      '@aomex/logger': 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))
       '@types/accepts': 1.3.7
       '@types/formidable': 3.5.1
       accepts: 1.3.8
