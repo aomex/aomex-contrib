@@ -1,0 +1,51 @@
+{
+  "name": "@aomex-contrib/project-tools",
+  "version": "0.0.0",
+  "description": "Aomex 项目 Docker 构建、部署与本地 start 辅助：压缩产物、修正 source map、清理 node_modules、封装 docker CLI、拉起 web / CLI",
+  "repository": "git@github.com:aomex/aomex-contrib.git",
+  "homepage": "https://aomex.js.org",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=26.13.0"
+  },
+  "scripts": {
+    "prepare": "tsdown",
+    "prepublishOnly": "tsdown"
+  },
+  "bin": {
+    "project-tools": "./dist/bin.js"
+  },
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "package.json",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "bin": {
+      "project-tools": "./dist/bin.js"
+    },
+    "types": "dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "dependencies": {
+    "@aomex-contrib/why-running": "workspace:^",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}

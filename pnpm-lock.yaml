@@ -497,6 +497,18 @@ importers:
         specifier: ^4.24.0
         version: 4.24.0(@aomex/common@4.24.0(typescript@7.0.2))(@aomex/logger@4.24.0(@aomex/common@4.24.0(typescript@7.0.2)))
 
+  packages/project-tools:
+    dependencies:
+      '@aomex-contrib/why-running':
+        specifier: workspace:^
+        version: link:../why-running
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+
   packages/wechat-mini-program-login:
     devDependencies:
       '@aomex/cache':

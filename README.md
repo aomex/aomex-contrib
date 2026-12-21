@@ -44,7 +44,8 @@ pnpm release            # 发布到 npm
 
 ## 其它集成
 
-| 包                                                                                                   | Version                                                                                                                                   | 说明                  |
-| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| [`browser-patchright`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-patchright) | [![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-patchright)](https://www.npmjs.com/package/@aomex-contrib/browser-patchright) | Patchright 浏览器服务 |
-| [`browser-camoufox`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-camoufox)     | [![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-camoufox)](https://www.npmjs.com/package/@aomex-contrib/browser-camoufox)     | Camoufox 浏览器服务   |
+| 包                                                                                                   | Version                                                                                                                                   | 说明                                |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`browser-patchright`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-patchright) | [![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-patchright)](https://www.npmjs.com/package/@aomex-contrib/browser-patchright) | Patchright 浏览器服务               |
+| [`browser-camoufox`](https://github.com/aomex/aomex-contrib/tree/main/packages/browser-camoufox)     | [![npm](https://img.shields.io/npm/v/@aomex-contrib/browser-camoufox)](https://www.npmjs.com/package/@aomex-contrib/browser-camoufox)     | Camoufox 浏览器服务                 |
+| [`project-tools`](https://github.com/aomex/aomex-contrib/tree/main/packages/project-tools)           | [![npm](https://img.shields.io/npm/v/@aomex-contrib/project-tools)](https://www.npmjs.com/package/@aomex-contrib/project-tools)           | 项目构建 CLI、部署与本地 start 辅助 |
