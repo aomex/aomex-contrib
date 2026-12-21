@@ -1,5 +1,13 @@
 # @aomex-contrib/browser-patchright
 
+## 2.1.1
+
+### Patch Changes
+
+- [`ad2e23b`](https://github.com/aomex/aomex-contrib/commit/ad2e23b6402077aa7008c6834d6be6bd71515fcb) Thanks [@geekact](https://github.com/geekact)! - `headless` 默认值由 `true` 改为 `false`
+
+- [`f67dadd`](https://github.com/aomex/aomex-contrib/commit/f67daddf87bc262997cec519e49ce8295b00ce21) Thanks [@geekact](https://github.com/geekact)! - 关闭 Browser / Context 失败时改为 `logger.warn(error, message)`，保留完整异常栈
+
 ## 2.1.0
 
 ### Minor Changes
