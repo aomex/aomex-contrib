@@ -1,5 +1,11 @@
 # @aomex-contrib/project-tools
 
+## 0.1.1
+
+### Patch Changes
+
+- [`accb075`](https://github.com/aomex/aomex-contrib/commit/accb07548b18c9bc0bc531a83b4e94bcdd13bca2) Thanks [@geekact](https://github.com/geekact)! - 统一 aomex CLI 解析：优先项目 `scripts.aomex`，再找 `@aomex/console/bin`，最后回退到 `node_modules/@aomex/console/bin.mjs`。
+
 ## 0.1.0
 
 ### Minor Changes
