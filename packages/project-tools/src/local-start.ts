@@ -1,9 +1,8 @@
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { resolveAomexSpawn } from './package-manager';
 
 export type StartLocalOptions = {
   /** 优雅退出等待毫秒。默认值：`10_000` */
@@ -40,17 +39,6 @@ const localDevSpawnOpts = (gracefulShutdownMs: number): SpawnOptions => ({
 const gracefulMs = (opts: StartLocalOptions): number =>
   opts.gracefulShutdownMs ?? DEFAULT_GRACEFUL_SHUTDOWN_MS;
 
-/** 从项目根解析 `@aomex/console` 的 bin */
-const resolveConsoleBin = (): string => {
-  try {
-    return createRequire(pathToFileURL(path.join(process.cwd(), 'package.json'))).resolve(
-      '@aomex/console/bin',
-    );
-  } catch {
-    return path.join(process.cwd(), 'node_modules/@aomex/console/bin.mjs');
-  }
-};
-
 /**
  * 本地开发拉起 web：`tsx watch` 指定入口。
  * `node --watch` 会监听到 volumes，所以走 tsx。
@@ -76,9 +64,10 @@ export const startLocalWeb = (
 export const startLocalCli = (
   command: string,
   opts: StartLocalOptions = {},
-): ChildProcess =>
-  spawn(
-    process.execPath,
-    [...localDevNodeArgs(), resolveConsoleBin(), command],
-    localDevSpawnOpts(gracefulMs(opts)),
-  );
+): ChildProcess => {
+  const spawned = resolveAomexSpawn([command], { nodeArgs: localDevNodeArgs() });
+  return spawn(spawned.command, spawned.args, {
+    ...localDevSpawnOpts(gracefulMs(opts)),
+    shell: spawned.shell,
+  });
+};

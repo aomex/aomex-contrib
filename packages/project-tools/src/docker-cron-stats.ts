@@ -1,5 +1,5 @@
 import { resolveDockerComposeFiles } from './docker-compose-files';
-import { aomexExec, runHostCron } from './package-manager';
+import { aomexShellCommand, runHostCron } from './package-manager';
 import { runDocker } from './docker-run';
 
 /**
@@ -14,7 +14,7 @@ export const runCronStats = async (service: string): Promise<number> => {
       return runHostCron('stats');
     }
 
-    const exec = aomexExec();
+    const command = aomexShellCommand(['cron:stats']);
     // aomex cron:stats 常以 130（SIGINT）结束，忽略
     for (const composeFile of composeFiles) {
       runDocker(
@@ -27,7 +27,7 @@ export const runCronStats = async (service: string): Promise<number> => {
           service,
           '/bin/sh',
           '-c',
-          `${exec} aomex cron:stats`,
+          command,
         ],
         { exitOnError: false },
       );

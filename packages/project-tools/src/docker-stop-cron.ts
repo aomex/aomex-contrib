@@ -2,6 +2,7 @@ import { type SpawnSyncOptions } from 'node:child_process';
 import process from 'node:process';
 import { composeServiceContainerIds } from './docker-compose-files';
 import { runDocker, type RunDockerOptions } from './docker-run';
+import { aomexShellCommand } from './package-manager';
 
 /** aomex cron:stop：常以 130（SIGINT）结束；也可能是 137（SIGKILL） */
 const isIgnorableCronCliExit = (code: number): boolean =>
@@ -35,6 +36,8 @@ export const stopCronWithProgress = async (
   aomexExec: string,
   service: string,
 ): Promise<number> => {
+  // 兼容既有部署脚本传入的包管理器前缀；实际命令按 scripts / bin / 文件解析
+  void aomexExec;
   const containerIds = composeServiceContainerIds(composeFile, service);
   // 无 running 容器时 exec 会失败，由调用方（如 cron:stop 脚本）自行处理空列表
   if (containerIds.length === 0) return 0;
@@ -47,6 +50,7 @@ export const stopCronWithProgress = async (
       runDockerOrThrow(['update', '--restart=no', id], dockerUpdateStdio);
     }
     // exit 130/137 可忽略；停机指令已发出，随后 compose stop
+    const stopCommand = aomexShellCommand(['cron:stop']);
     const stopCli = runDocker(
       [
         'compose',
@@ -57,13 +61,13 @@ export const stopCronWithProgress = async (
         service,
         '/bin/sh',
         '-c',
-        `${aomexExec} aomex cron:stop`,
+        stopCommand,
       ],
       { exitOnError: false },
     );
     if (!isIgnorableCronCliExit(stopCli)) {
       const err = new Error(
-        `docker compose --file ${composeFile} exec ${service} aomex cron:stop exited ${stopCli}`,
+        `docker compose --file ${composeFile} exec ${service} ${stopCommand} exited ${stopCli}`,
       ) as DockerError;
       err.exitCode = stopCli;
       throw err;

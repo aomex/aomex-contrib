@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -15,6 +16,7 @@ import { expect, test } from 'vitest';
 import { deleteFiles } from '../src/build-delete-files';
 import { esbuildMinify } from '../src/build-esbuild-minify';
 import { fixSourceMap } from '../src/build-fix-source-map';
+import { resolveAomexCli } from '../src/package-manager';
 import {
   downCompose,
   isChildAlive,
@@ -198,6 +200,37 @@ test('startLocalWeb 有 node.config.json 时带 --config-file', async () => {
   });
 });
 
+test('resolveAomexCli 优先 scripts，再 bin，最后文件', async () => {
+  await withTempDir((dir) => {
+    expect(resolveAomexCli(dir)).toEqual({
+      via: 'file',
+      entry: path.join(dir, 'node_modules/@aomex/console/bin.mjs'),
+    });
+
+    const binDir = path.join(dir, 'node_modules/@aomex/console');
+    mkdirSync(binDir, { recursive: true });
+    writeFileSync(
+      path.join(binDir, 'package.json'),
+      JSON.stringify({ name: '@aomex/console', exports: { './bin': './bin.mjs' } }),
+    );
+    writeFileSync(path.join(binDir, 'bin.mjs'), 'export {}\n');
+    writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'app' }));
+    expect(resolveAomexCli(dir)).toEqual({
+      via: 'bin',
+      entry: realpathSync(path.join(binDir, 'bin.mjs')),
+    });
+
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({
+        name: 'app',
+        scripts: { aomex: 'node ./node_modules/@aomex/console/bin.mjs' },
+      }),
+    );
+    expect(resolveAomexCli(dir)).toEqual({ via: 'script' });
+  });
+});
+
 test('startLocalCli 把子命令传给 console bin', async () => {
   await withTempDir(async (dir) => {
     const prev = process.cwd();
@@ -211,6 +244,33 @@ test('startLocalCli 把子命令传给 console bin', async () => {
             arg.replaceAll('\\', '/').includes('@aomex/console'),
           ),
         ).toBe(true);
+      } finally {
+        stopDetached(child);
+      }
+    } finally {
+      process.chdir(prev);
+    }
+  });
+});
+
+test('startLocalCli 有 scripts.aomex 时走包管理器', async () => {
+  await withTempDir(async (dir) => {
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({
+        name: 'app',
+        scripts: { aomex: 'node ./node_modules/@aomex/console/bin.mjs' },
+      }),
+    );
+    const prev = process.cwd();
+    process.chdir(dir);
+    try {
+      const child = startLocalCli('cron:start', { gracefulShutdownMs: 10_000 });
+      try {
+        // Windows `shell: true` 时 spawnargs 会变成 cmd.exe + 整段命令
+        const spawned = child.spawnargs.join(' ');
+        expect(spawned).toContain('aomex');
+        expect(spawned).toContain('cron:start');
       } finally {
         stopDetached(child);
       }

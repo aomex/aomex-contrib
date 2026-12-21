@@ -38,6 +38,8 @@ npm exec -- project-tools esbuild-minify build tsconfig.json
 
 包管理器判定顺序：`npm_config_user_agent` → `pnpm-lock.yaml` → `yarn.lock` → 否则按 npm。
 
+拉起 aomex CLI 的顺序：项目 `scripts.aomex` → `@aomex/console/bin` → `node_modules/@aomex/console/bin.mjs`。
+
 推荐的镜像构建顺序（与脚手架一致）：
 
 ```bash
@@ -80,14 +82,14 @@ for (const composeFile of composeFiles) {
 
 `runDocker` 会探测能否直连 `docker`，不行再试 `sudo -n docker` / `sudo docker`。
 
-| 导出                                                     | 说明                                                                                                              |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `runDocker(args, opts?)`                                 | 跑 docker / docker compose；`opts.exitOnError` 默认值：`true`                                                     |
-| `stopCronWithProgress(composeFile, aomexExec, service)`  | `restart=no` → `exec aomex cron:stop` → `compose stop` → 写回 `unless-stopped`；返回退出码，不自行 `process.exit` |
-| `resolveDockerComposeFiles(serviceName?)`                | 在当前目录 `docker-compose-*.yml` 里找正在跑的项目；传入 `serviceName` 时只看该服务；按容器 id 去重。空列表不退出 |
-| `requireRunningCronComposeFiles(service, emptyExitCode)` | 同上，没有命中则打印并按 `emptyExitCode` 退出                                                                     |
-| `runCronStats(service)`                                  | 有部署容器走 compose，否则走宿主机 `aomex cron:stats`；返回退出码                                                 |
-| `runCronStop(service)`                                   | 有部署容器走 compose，否则走宿主机 `aomex cron:stop`；返回退出码                                                  |
+| 导出                                                     | 说明                                                                                                                                            |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `runDocker(args, opts?)`                                 | 跑 docker / docker compose；`opts.exitOnError` 默认值：`true`                                                                                   |
+| `stopCronWithProgress(composeFile, aomexExec, service)`  | `restart=no` → 容器内执行 aomex `cron:stop` → `compose stop` → 写回 `unless-stopped`；`aomexExec` 为兼容保留；返回退出码，不自行 `process.exit` |
+| `resolveDockerComposeFiles(serviceName?)`                | 在当前目录 `docker-compose-*.yml` 里找正在跑的项目；传入 `serviceName` 时只看该服务；按容器 id 去重。空列表不退出                               |
+| `requireRunningCronComposeFiles(service, emptyExitCode)` | 同上，没有命中则打印并按 `emptyExitCode` 退出                                                                                                   |
+| `runCronStats(service)`                                  | 有部署容器走 compose，否则走宿主机 `aomex cron:stats`；返回退出码                                                                               |
+| `runCronStop(service)`                                   | 有部署容器走 compose，否则走宿主机 `aomex cron:stop`；返回退出码                                                                                |
 
 ---
 
@@ -115,6 +117,6 @@ const cron = startLocalCli('cron:start', { gracefulShutdownMs });
 | `waitChildrenOrKill(children, timeoutMs)`           | 等子进程退出；超时则对仍活着的进程组发 `SIGKILL`                                             |
 | `isChildAlive` / `waitChildExit` / `killChildGroup` | 子进程是否还在、等待退出、按进程组发信号                                                     |
 | `startLocalWeb(entry, opts?)`                       | 本地开发：`tsx watch` 拉起 web；入口由调用方传入。有 `node.config.json` 则带 `--config-file` |
-| `startLocalCli(command, opts?)`                     | 本地开发：拉起 `@aomex/console`，`command` 如 `cron:start`                                   |
+| `startLocalCli(command, opts?)`                     | 本地开发：按 scripts / bin / 文件顺序拉起 aomex CLI，`command` 如 `cron:start`               |
 
 `startLocalWeb` / `startLocalCli` 的 `opts.gracefulShutdownMs` 默认值：`10_000`。会 `detached` 拉起子进程，并设置 `WHY_RUNNING_DELAY` 为该值减 2 秒。`tsx` 与 `@aomex-contrib/why-running` 由本包依赖。

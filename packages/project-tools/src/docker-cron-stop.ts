@@ -1,5 +1,5 @@
 import { resolveDockerComposeFiles } from './docker-compose-files';
-import { aomexExec, runHostCron } from './package-manager';
+import { runHostCron } from './package-manager';
 import { stopCronWithProgress } from './docker-stop-cron';
 
 /**
@@ -14,10 +14,9 @@ export const runCronStop = async (service: string): Promise<number> => {
       return runHostCron('stop');
     }
 
-    const exec = aomexExec();
     let exitCode = 0;
     for (const composeFile of composeFiles) {
-      const code = await stopCronWithProgress(composeFile, exec, service);
+      const code = await stopCronWithProgress(composeFile, '', service);
       if (code !== 0 && exitCode === 0) exitCode = code;
     }
     return exitCode;
