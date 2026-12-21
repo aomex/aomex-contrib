@@ -1,6 +1,6 @@
 {
   "name": "@aomex-contrib/project-tools",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Aomex 项目 Docker 构建、部署与本地 start 辅助：压缩产物、修正 source map、清理 node_modules、封装 docker CLI、拉起 web / CLI",
   "repository": "git@github.com:aomex/aomex-contrib.git",
   "homepage": "https://aomex.js.org",
