@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsdown';
+import { defineConfig } from '../../tsdown.shared.ts';
 
 export default defineConfig({
   entry: ['src/bin.ts', 'src/index.ts'],

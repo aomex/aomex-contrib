@@ -31,18 +31,18 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@aomex/common": "^4.17.0",
-    "@aomex/logger": "^4.17.0",
+    "@aomex/common": "^4.25.1",
+    "@aomex/logger": "^4.25.1",
     "patchright": "^1.48.0"
   },
   "dependencies": {
     "@aomex-contrib/browser-common": "workspace:^",
-    "@aomex/internal-tools": "^4.24.0",
+    "@aomex/internal-tools": "^4.25.1",
     "@jwriter20/myuri": "5.1.0"
   },
   "devDependencies": {
-    "@aomex/common": "^4.24.0",
-    "@aomex/logger": "^4.24.0",
+    "@aomex/common": "^4.25.1",
+    "@aomex/logger": "^4.25.1",
     "@types/debug": "^4.1.13",
     "patchright": "^1.64.3"
   }

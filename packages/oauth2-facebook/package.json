@@ -31,15 +31,15 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@aomex/oauth2-client": "^4.17.0"
+    "@aomex/oauth2-client": "^4.25.1"
   },
   "dependencies": {
     "@aomex-contrib/oauth2-preset": "workspace:^"
   },
   "devDependencies": {
-    "@aomex/cache": "^4.24.0",
-    "@aomex/common": "^4.24.0",
-    "@aomex/oauth2-client": "^4.24.0",
-    "@aomex/web": "^4.24.0"
+    "@aomex/cache": "^4.25.1",
+    "@aomex/common": "^4.25.1",
+    "@aomex/oauth2-client": "^4.25.1",
+    "@aomex/web": "^4.25.1"
   }
 }
