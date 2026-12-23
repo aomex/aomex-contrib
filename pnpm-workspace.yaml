@@ -6,3 +6,7 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@aomex/*'
+
+permissions:
+  tsdown:
+    skills: false
